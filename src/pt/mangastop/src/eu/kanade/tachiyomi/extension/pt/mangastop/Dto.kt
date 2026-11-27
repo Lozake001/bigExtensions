@@ -67,17 +67,19 @@ class MangaDto(
     private val status: String? = null,
     private val autor: String? = null,
     private val artista: String? = null,
+    @SerialName("manga_autor") private val authors: List<NameDto> = emptyList(),
+    @SerialName("manga_artista") private val artists: List<NameDto> = emptyList(),
     private val tipo: String? = null,
-    private val generos: List<GenreDto> = emptyList(),
+    private val generos: List<NameDto> = emptyList(),
     @SerialName("capitulos") private val chapters: List<ChapterDto> = emptyList(),
 ) {
     fun toSManga() = SManga.create().apply {
         url = "/obra/$id"
         title = titulo
         thumbnail_url = cover?.takeIf(String::isNotBlank)
-        author = autor?.takeIf(String::isNotBlank)
-        artist = artista?.takeIf(String::isNotBlank)
-        genre = (listOfNotNull(tipo?.takeIf(String::isNotBlank)) + generos.map(GenreDto::nome))
+        author = authors.joinToString(transform = NameDto::nome).ifBlank { autor }?.takeIf(String::isNotBlank)
+        artist = artists.joinToString(transform = NameDto::nome).ifBlank { artista }?.takeIf(String::isNotBlank)
+        genre = (listOfNotNull(tipo?.takeIf(String::isNotBlank)) + generos.map(NameDto::nome))
             .distinct()
             .joinToString()
         description = buildString {
@@ -100,7 +102,7 @@ class MangaDto(
 }
 
 @Serializable
-class GenreDto(
+class NameDto(
     val nome: String,
 )
 
