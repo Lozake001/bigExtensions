@@ -25,7 +25,8 @@ class MangaDto(
     private val author: String? = null,
     private val artist: String? = null,
     private val status: String? = null,
-    @SerialName("SeriesGenre") private val genres: List<SeriesGenreDto> = emptyList(),
+    private val genres: List<GenreDto> = emptyList(),
+    @SerialName("SeriesGenre") private val seriesGenres: List<SeriesGenreDto> = emptyList(),
 ) {
     fun toSManga() = SManga.create().apply {
         url = "/series/$slug"
@@ -34,7 +35,7 @@ class MangaDto(
         description = this@MangaDto.description
         author = this@MangaDto.author
         artist = this@MangaDto.artist
-        genre = genres.joinToString { it.genre.name }
+        genre = (genres + seriesGenres.map(SeriesGenreDto::genre)).map(GenreDto::name).distinct().joinToString()
         status = mangaStatus(this@MangaDto.status)
     }
 }
