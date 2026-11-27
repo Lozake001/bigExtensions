@@ -6,12 +6,12 @@ plugins {
 
 keiyoushi {
     name = "Manga Online"
-    versionCode = 1
+    versionCode = 2
     contentWarning = ContentWarning.SAFE
     libVersion = "1.6"
 
     source {
         lang = "pt-BR"
-        baseUrl = "https://mangaonline.love"
+        baseUrl = "https://mangaonline.dog"
     }
 }
