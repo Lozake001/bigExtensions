@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.pt.roxinha
 
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import keiyoushi.utils.parseAs
 import keiyoushi.utils.tryParse
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -60,7 +61,13 @@ class MangaDto(
 
     private fun alternativeTitles(): List<String> = when (val value = altTitles) {
         is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-        is JsonPrimitive -> value.contentOrNull.orEmpty().split(',', ';', '\n')
+
+        is JsonPrimitive -> value.contentOrNull.orEmpty().let { text ->
+            text.takeIf { it.trimStart().startsWith('[') }
+                ?.let { runCatching { it.parseAs<List<String>>() }.getOrNull() }
+                ?: text.split(',', ';', '\n')
+        }
+
         else -> emptyList()
     }.map(String::trim).filter { it.isNotEmpty() && it != title }
 
@@ -79,7 +86,10 @@ class ChapterDto(
 ) {
     fun toSChapter() = SChapter.create().apply {
         val number = chapterNumber?.let { it.toString().removeSuffix(".0") }
-        val label = title?.trim()?.takeIf { it.isNotEmpty() && it.toFloatOrNull() == null && it != number }
+        val label = title?.trim()?.takeIf {
+            it.isNotEmpty() && it.toFloatOrNull() == null && it != number &&
+                !it.equals("Capítulo $number", ignoreCase = true)
+        }
         url = "/reader/$id"
         name = listOfNotNull(number?.let { "Capítulo $it" }, label).joinToString(" - ").ifEmpty { "Capítulo" }
         chapter_number = chapterNumber ?: -1f
