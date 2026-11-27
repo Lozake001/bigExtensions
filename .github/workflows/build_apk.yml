@@ -105,7 +105,6 @@ jobs:
         run: |
           mkdir -p apk
           find src -path '*/build/outputs/apk/release/*.apk' -exec cp {} apk/ \;
-          ls apk
           count=$(ls apk | wc -l)
           if [ "$count" -le 3 ]; then
             title=$(ls apk | sed 's/^tachiyomi-//; s/\.apk$//' | paste -sd ' ')
@@ -113,6 +112,8 @@ jobs:
             title="$count extensions"
           fi
           echo "title=$title" >> "$GITHUB_OUTPUT"
+          find src -path '*/build/outputs/jar/release/*.jar' -exec cp {} apk/ \;
+          ls apk
 
       - name: Upload artifact
         if: steps.modules.outputs.tasks != ''
@@ -128,11 +129,36 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ steps.apks.outputs.title }}
         run: |
-          gh release create "build-$GITHUB_RUN_NUMBER" apk/*.apk \
+          gh release create "build-$GITHUB_RUN_NUMBER" apk/* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$TITLE" \
             --notes "Commit $GITHUB_SHA"
+
+      - name: Checkout repo branch
+        if: steps.modules.outputs.tasks != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: repo
+          path: repo
+          persist-credentials: true
+
+      - name: Publish index
+        if: steps.modules.outputs.tasks != ''
+        env:
+          SIGNING_KEY_FINGERPRINT: ${{ secrets.SIGNING_KEY_FINGERPRINT }}
+        run: |
+          python3 .github/scripts/publish_index.py . repo "build-$GITHUB_RUN_NUMBER"
+          cd repo
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add .
+            git commit -m "Update extensions repo"
+            git push
+          else
+            echo "No changes to commit"
+          fi
 
       - name: Clean up signing key
         if: always()
