@@ -9,17 +9,6 @@ import kotlin.time.Instant
 
 private const val PAGE_SIZE = 24
 
-@Serializable
-class CatalogRequestDto(
-    val filters: CatalogFiltersDto,
-    val toolbarQuery: String,
-    val sortBy: String,
-    val sortDir: String,
-    val page: Int,
-    val blockedGenrePt: List<String>,
-)
-
-@Serializable
 class CatalogFiltersDto(
     val status: List<String>,
     val types: List<String>,

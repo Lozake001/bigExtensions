@@ -103,7 +103,8 @@ private val TYPE_OPTIONS = listOf(
     FilterOptionDto("Manhua", "manhua"),
     FilterOptionDto("Webtoon", "webtoon"),
     FilterOptionDto("Comic", "comic"),
-    FilterOptionDto("HQ", "hq"),
+    FilterOptionDto("Doujinshi", "doujinshi"),
+    FilterOptionDto("Novel", "novel"),
     FilterOptionDto("Pornhwa", "pornhwa"),
 )
 
