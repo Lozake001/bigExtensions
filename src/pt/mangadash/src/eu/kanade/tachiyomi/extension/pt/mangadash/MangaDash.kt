@@ -164,8 +164,11 @@ abstract class MangaDash : KeiSource() {
     }.sortedByDescending(SChapter::chapter_number)
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
-        val viewer = client.get(baseUrl + chapter.url).asJsoup()
-            .selectFirst("script#chapterViewerData")!!
+        val document = client.get(baseUrl + chapter.url).asJsoup()
+        if (document.selectFirst("form#chapter-turnstile-form") != null) {
+            throw IOException("Verificação de segurança: abra o capítulo pela WebView, confirme que não é um robô e tente de novo.")
+        }
+        val viewer = document.selectFirst("script#chapterViewerData")!!
             .data()
             .parseAs<ChapterViewerDto>()
         val pdfUrl = viewer.pdfUrl
