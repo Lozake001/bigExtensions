@@ -6,12 +6,12 @@ plugins {
 
 keiyoushi {
     name = "Tomato"
-    versionCode = 5
+    versionCode = 6
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
     source {
         lang = "pt-BR"
-        baseUrl = "https://lozake0.github.io/bigExtensions/tomato"
+        baseUrl = "https://lozake001.github.io/bigExtensions/tomato"
     }
 }
