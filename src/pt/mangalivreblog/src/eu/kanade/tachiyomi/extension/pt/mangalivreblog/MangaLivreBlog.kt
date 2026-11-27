@@ -67,7 +67,7 @@ abstract class MangaLivreBlog : KeiSource() {
     }
 
     private fun Document.toMangasPage(): MangasPage {
-        val entries = select("article.home-manga-card, div.manga-card")
+        val entries = select("article.home-manga-card, article.manga-card, div.manga-card")
             .mapNotNull(::toSMangaOrNull)
             .distinctBy(SManga::url)
 
@@ -156,7 +156,7 @@ abstract class MangaLivreBlog : KeiSource() {
             ?: selectFirst("title")!!.text()
         thumbnail_url = selectFirst("img.manga-cover-image, img.wp-post-image")?.absUrl("src")
         description = selectFirst("meta[name=description]")?.attr("content")?.takeIf(String::isNotBlank)
-        status = when (selectFirst("div.manga-status, span.manga-status")?.text()?.trim()) {
+        status = when (selectFirst("div.manga-meta-item:has(span.meta-label:contains(Status)) span.meta-value")?.text()) {
             "Em Andamento", "Em Lançamento" -> SManga.ONGOING
             "Completo", "Concluído" -> SManga.COMPLETED
             "Hiato" -> SManga.ON_HIATUS
@@ -191,7 +191,7 @@ abstract class MangaLivreBlog : KeiSource() {
             .mapNotNull { element ->
                 val slug = element.absUrl("href").toHttpUrl().pathSegments.getOrNull(1)
                     ?.takeIf(String::isNotBlank) ?: return@mapNotNull null
-                val name = element.text().takeIf { it.isNotEmpty() && !it.all(Char::isDigit) }
+                val name = (element.selectFirst("span") ?: element).text().takeIf { it.isNotEmpty() && !it.all(Char::isDigit) }
                     ?: return@mapNotNull null
 
                 GenreEntry(name, slug)
