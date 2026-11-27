@@ -153,9 +153,7 @@ abstract class KuroMangas :
         val chapterId = chapter.url.substringAfterLast("/")
 
         return client.get("$apiUrl/chapters/$chapterId").parseAs<ChapterPagesResponse>().pages.mapIndexed { index, pageUrl ->
-            val fixedUrl = pageUrl.replaceFirst(UPLOADS_PREFIX_REGEX, "/")
-            val imageUrl = if (fixedUrl.startsWith("http")) fixedUrl else "$cdnUrl$fixedUrl"
-            Page(index, imageUrl = imageUrl)
+            Page(index, imageUrl = buildCdnUrl(cdnUrl, pageUrl))
         }
     }
 
@@ -239,7 +237,6 @@ abstract class KuroMangas :
         private const val SESSION_COOKIE = "kuro_session"
         private const val LOGIN_REQUIRED_MESSAGE = "Faça login no WebView ou insira email e senha nas configurações e tente novamente."
         private val MANGA_PATH_SEGMENTS = listOf("manga", "reader")
-        private val UPLOADS_PREFIX_REGEX = Regex("^/uploads/")
     }
 }
 

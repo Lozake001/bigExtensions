@@ -18,11 +18,13 @@ import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-const val HOSTNAME_PART = "kuromangas.com::v2"
-const val ANTIBOT = "x9_4v2_b"
-const val DEFAULT_ENC_KEY = "8at7vo8l6sai74jyIHfE2oeshoforanuYTusF4jKdqEwhUEft9dsadcxzsaipnjm8"
-const val TOKEN_HEADER = "X-Request-Ctx"
-const val TOKEN_COOKIE = "_vx"
+const val PASSWORD_SALT = "k4r_p9w2"
+const val DEFAULT_ENC_KEY = "8at7vo8l6sai74jyIHfE2oeshoforanuYTusF4jKdqEwhUEftes9dsadcxzsaipnjm8"
+
+const val TOKEN_HEADER = "X-Ui-Seq"
+const val TOKEN_COOKIE = "_sq"
+const val DATA_KEY_HEADER = "x-rq-tag"
+private const val SECURE_FIELD = "\"_v_secure\""
 private const val BODY_PEEK_BYTES = 512L
 private const val LOGIN_EXPIRED_MESSAGE = "Sessão recusada pelo site. Refaça o login no WebView ou revise email e senha nas configurações."
 
@@ -62,7 +64,9 @@ class KuroMangasDecryptor(
                 return execute(newRequest(), true)
             }
 
-            val dataKey = response.headers["x-kuro-datakey"] ?: return response
+            val isSecure = runCatching { response.peekBody(BODY_PEEK_BYTES).string().contains(SECURE_FIELD) }.getOrDefault(false)
+            if (!isSecure) return response
+            val dataKey = response.headers[DATA_KEY_HEADER]
 
             val decrypted = runCatching {
                 val dto = response.parseAs<SecureDto>()
@@ -94,7 +98,7 @@ class KuroMangasDecryptor(
         encKeyRegex.find(js)?.groupValues?.get(1)?.let { viteApiEncKey = it }
     }
 
-    fun decrypt(vSecure: String, dataKey: String): String? {
+    fun decrypt(vSecure: String, dataKey: String?): String? {
         val password = derivePassword()
         val encrypted = Base64.decode(vSecure, Base64.DEFAULT)
         val salt = encrypted.copyOfRange(8, 16)
@@ -113,16 +117,16 @@ class KuroMangasDecryptor(
         } catch (e: Exception) {
             return null
         }
-        val inner = wrapper.jsonObject[dataKey] ?: wrapper
+        val inner = dataKey?.let { wrapper.jsonObject[it] } ?: wrapper
         return inner.toString()
     }
 
     fun derivePassword(date: String = LocalDate.now(ZoneOffset.UTC).toString()): String {
-        val toHash = "$date$HOSTNAME_PART$ANTIBOT"
+        val toHash = "$PASSWORD_SALT|$date|$apiHost"
         val md5Part = MessageDigest.getInstance("MD5")
             .digest(toHash.toByteArray())
             .joinToString("") { "%02x".format(it) }
-            .substring(0, 8)
+            .substring(6, 16)
         return viteApiEncKey + md5Part
     }
 

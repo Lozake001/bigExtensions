@@ -6,7 +6,7 @@ plugins {
 
 keiyoushi {
     name = "KuroMangas"
-    versionCode = 18
+    versionCode = 20
     contentWarning = ContentWarning.SAFE
     libVersion = "1.6"
 

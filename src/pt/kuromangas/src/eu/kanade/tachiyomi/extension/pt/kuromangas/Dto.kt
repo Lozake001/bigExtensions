@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 import kotlin.time.Instant
 
-internal fun buildThumbnailUrl(cdnUrl: String, path: String): String {
+internal fun buildCdnUrl(cdnUrl: String, path: String): String {
+    if (path.startsWith("http")) return path
     val cleanPath = path
         .removePrefix("/")
         .removePrefix("uploads/")
@@ -29,7 +30,6 @@ class MangaListResponse(
 @Serializable
 class PaginationDto(
     val page: Int,
-    val limit: Int,
     @JsonNames("total_pages") val totalPages: Int? = null,
     val hasNext: Boolean? = null,
 ) {
@@ -51,7 +51,7 @@ class MangaDto(
     fun toSManga(cdnUrl: String) = SManga.create().apply {
         url = "/manga/$id"
         title = this@MangaDto.title
-        thumbnail_url = coverImage?.let { buildThumbnailUrl(cdnUrl, it) }
+        thumbnail_url = coverImage?.let { buildCdnUrl(cdnUrl, it) }
         description = buildString {
             this@MangaDto.description?.let { append(it) }
             this@MangaDto.alternativeTitles?.takeIf { it.isNotEmpty() }?.let {
@@ -119,7 +119,7 @@ class LatestMangaDto(
     fun toSManga(cdnUrl: String) = SManga.create().apply {
         url = "/manga/$mangaId"
         title = mangaTitle
-        thumbnail_url = mangaCover?.let { buildThumbnailUrl(cdnUrl, it) }
+        thumbnail_url = mangaCover?.let { buildCdnUrl(cdnUrl, it) }
         genre = mangaGenres?.joinToString()
     }
 }
