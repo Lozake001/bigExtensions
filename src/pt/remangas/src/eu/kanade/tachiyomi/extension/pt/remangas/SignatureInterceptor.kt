@@ -10,7 +10,10 @@ import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeSource
 
-class SignatureInterceptor(private val baseUrl: () -> String) : Interceptor {
+class SignatureInterceptor(
+    private val baseUrl: () -> String,
+    private val sessionToken: () -> String?,
+) : Interceptor {
 
     @Volatile
     private var signer: Signer? = null
@@ -30,7 +33,13 @@ class SignatureInterceptor(private val baseUrl: () -> String) : Interceptor {
         }
 
         response.close()
-        return chain.proceed(request.signedWith(chain.fetchSigner(request)))
+        val retried = chain.proceed(request.signedWith(chain.fetchSigner(request)))
+        if (retried.code != 401) {
+            return retried
+        }
+
+        retried.close()
+        throw IOException(SUBSCRIBERS_ONLY_MESSAGE)
     }
 
     private fun Interceptor.Chain.fetchSigner(request: Request): Signer {
@@ -58,6 +67,8 @@ class SignatureInterceptor(private val baseUrl: () -> String) : Interceptor {
     private fun Request.signedWith(signer: Signer): Request = newBuilder()
         .header("Accept", "application/json")
         .header("X-Site-ID", SITE_ID)
+        .header("X-Site-Novo", "1")
+        .apply { sessionToken()?.let { header("Authorization", "Bearer $it") } }
         .header("X-Web-Slot", signer.slot)
         .header("X-Web-Token", signer.token)
         .header("X-Web-Signature", signer.sign(method, url.encodedPath))
@@ -96,6 +107,8 @@ class SignatureInterceptor(private val baseUrl: () -> String) : Interceptor {
         private const val API_PATH = "/api/v1/"
         private const val SIGNER_PATH = "/_nix/signer.js"
         private const val SITE_ID = "00000000-0000-0000-0000-000000000003"
+        private const val SUBSCRIBERS_ONLY_MESSAGE =
+            "O WiComix agora é exclusivo para assinantes. Entre com a sua conta pela WebView e tente de novo."
 
         private val ARRAY_REGEX = """z\s*=\s*\[(.*?)]""".toRegex()
         private val STRING_REGEX = """"([^"]*)"""".toRegex()

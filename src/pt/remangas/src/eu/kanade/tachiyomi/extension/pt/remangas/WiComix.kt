@@ -29,11 +29,16 @@ abstract class WiComix : KeiSource() {
     private val apiUrl get() = "$baseUrl/api/v1"
 
     override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = apply {
-        addInterceptor(SignatureInterceptor { baseUrl })
+        addInterceptor(SignatureInterceptor({ baseUrl }, ::sessionToken))
         rateLimit(3, 1.seconds) { it.encodedPath.startsWith("/api/") }
     }
 
     override fun Headers.Builder.configureHeaders(): Headers.Builder = add("Sec-Fetch-Site", "same-origin")
+
+    private fun sessionToken(): String? = network.client.cookieJar.loadForRequest(baseUrl.toHttpUrl())
+        .firstOrNull { it.name == SESSION_COOKIE }
+        ?.value
+        ?.takeIf(String::isNotEmpty)
 
     override suspend fun getPopularManga(page: Int): MangasPage = getMangaList(page)
 
@@ -150,6 +155,7 @@ abstract class WiComix : KeiSource() {
 
     companion object {
         private const val PAGE_SIZE = 24
+        private const val SESSION_COOKIE = "token"
         private const val CHAPTER_PAGE_SIZE = 10000
         private val MANGA_PATH_SEGMENTS = listOf("manga", "read", "ler")
     }
