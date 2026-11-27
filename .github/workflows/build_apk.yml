@@ -1,0 +1,139 @@
+name: Build APKs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - '.github/workflows/build_apk.yml'
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: 'Extensions separated by spaces, e.g. "pt/kuromangas". "all" builds every one. Empty builds what the last commit changed.'
+        required: false
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick extensions to build
+        id: modules
+        env:
+          INPUT_MODULES: ${{ inputs.modules }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$INPUT_MODULES" = "all" ]; then
+            modules=$(ls -d src/*/*/)
+          elif [ -n "$INPUT_MODULES" ]; then
+            modules=$(printf '%s\n' $INPUT_MODULES | sed 's|^src/||; s|^|src/|')
+          else
+            base="$BEFORE"
+            if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              base=$(git rev-parse -q --verify HEAD~1 || git hash-object -t tree /dev/null)
+            fi
+            modules=$(git diff --name-only "$base" HEAD -- src | cut -d/ -f1-3 | sort -u)
+          fi
+
+          tasks=""
+          for module in $modules; do
+            module="${module%/}"
+            [ -f "$module/build.gradle.kts" ] || continue
+            tasks="$tasks :$(echo "$module" | tr / :):assembleRelease"
+          done
+
+          echo "tasks=${tasks# }" >> "$GITHUB_OUTPUT"
+          echo "Tasks: ${tasks:- none}"
+
+      - name: Set up Java
+        if: steps.modules.outputs.tasks != ''
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Gradle
+        if: steps.modules.outputs.tasks != ''
+        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+
+      - name: Prepare signing key
+        if: steps.modules.outputs.tasks != ''
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_KEY_FINGERPRINT: ${{ secrets.SIGNING_KEY_FINGERPRINT }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > signingkey.jks
+            FINGERPRINT=$(keytool -list -v -keystore signingkey.jks -storepass "$KEY_STORE_PASSWORD" -alias "$ALIAS" | sed -n 's/^\s*SHA256:\s*//p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f')
+            [ "$FINGERPRINT" = "$SIGNING_KEY_FINGERPRINT" ] || { echo "signingkey.jks does not match SIGNING_KEY_FINGERPRINT"; exit 1; }
+            echo "Signing with key $FINGERPRINT"
+          else
+            echo "SIGNING_KEY not set, signing with a debug key"
+          fi
+
+      - name: Build
+        if: steps.modules.outputs.tasks != ''
+        env:
+          TASKS: ${{ steps.modules.outputs.tasks }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: ./gradlew $TASKS
+
+      - name: Collect APKs
+        id: apks
+        if: steps.modules.outputs.tasks != ''
+        run: |
+          mkdir -p apk
+          find src -path '*/build/outputs/apk/release/*.apk' -exec cp {} apk/ \;
+          ls apk
+          count=$(ls apk | wc -l)
+          if [ "$count" -le 3 ]; then
+            title=$(ls apk | sed 's/^tachiyomi-//; s/\.apk$//' | paste -sd ' ')
+          else
+            title="$count extensions"
+          fi
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        if: steps.modules.outputs.tasks != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: apks
+          path: apk/*.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: steps.modules.outputs.tasks != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.apks.outputs.title }}
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER" apk/*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes "Commit $GITHUB_SHA"
+
+      - name: Clean up signing key
+        if: always()
+        run: rm -f signingkey.jks
