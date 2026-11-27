@@ -25,10 +25,22 @@ class MangaDto(
     private val autor: String? = null,
     private val artista: String? = null,
     @SerialName("titulos_alternativos") private val alternativeTitles: List<String>? = null,
-    @SerialName("pasta_s3") val folder: String? = null,
+    @SerialName("pasta_s3") private val folder: String? = null,
     @SerialName("is_acervo_b") private val adult: Boolean? = null,
 ) {
-    val cdnUrl: String get() = if (adult == true) "https://inck2.inkscann.live" else "https://cdn.inkscann.live"
+    private val cdnUrl: String get() = if (adult == true) "https://inck2.inkscann.live" else "https://cdn.inkscann.live"
+
+    fun pageUrl(chapterNumber: String, order: Int, filename: String?): String? {
+        val name = filename.orEmpty().trim().trimStart('/')
+        val cdn = "$cdnUrl/".toHttpUrl().newBuilder()
+        if (name.startsWith("chapters/")) return cdn.addPathSegments(name).build().toString()
+        val folder = folder ?: return null
+        return cdn.addPathSegment(folder)
+            .addPathSegment("Cap_$chapterNumber")
+            .addPathSegment(name.ifEmpty { "Pag_$order.webp" })
+            .build()
+            .toString()
+    }
 
     fun toSManga() = SManga.create().apply {
         url = "/manga/$id"
@@ -74,22 +86,22 @@ class ChapterDto(
 class ChapterRequestDto(private val id: String)
 
 @Serializable
+class ChapterPagesRequestDto(@SerialName("p_capitulo_id") private val chapterId: String)
+
+@Serializable
 class ChapterPagesDto(
     private val arquivos: List<PageFileDto> = emptyList(),
     private val paginas: List<Int> = emptyList(),
     @SerialName("total_paginas") private val totalPages: Int = 0,
 ) {
     fun toPages(work: MangaDto, chapterNumber: String): List<Page> {
-        val folder = work.folder ?: return emptyList()
-        val filenames = if (arquivos.isNotEmpty()) {
-            arquivos.sortedBy { it.ordem }.map { it.filename ?: "Pag_${it.ordem}.webp" }
+        val files = if (arquivos.isNotEmpty()) {
+            arquivos.sortedBy { it.ordem }.map { it.ordem to it.filename }
         } else {
-            (paginas.ifEmpty { (1..totalPages).toList() }).map { "Pag_$it.webp" }
+            paginas.ifEmpty { (1..totalPages).toList() }.map { it to null }
         }
-        val directory = "${work.cdnUrl}/$folder/Cap_$chapterNumber/".toHttpUrl()
-        return filenames.mapIndexed { index, filename ->
-            Page(index, imageUrl = directory.newBuilder().addPathSegment(filename).build().toString())
-        }
+        return files.mapNotNull { (order, filename) -> work.pageUrl(chapterNumber, order, filename) }
+            .mapIndexed { index, imageUrl -> Page(index, imageUrl = imageUrl) }
     }
 }
 

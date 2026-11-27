@@ -112,10 +112,14 @@ abstract class InkScan : KeiSource() {
         val url = (baseUrl + chapter.url).toHttpUrl()
         val chapterId = url.fragment ?: throw IOException("Atualize a lista de capítulos da obra.")
         val work = getWork(url.pathSegments[1])
-        val body = ChapterRequestDto(chapterId).toJsonRequestBody()
-        val result = authorized { client.post("$apiUrl/functions/v1/get-chapter", it, body, ensureSuccess = false) }
-            .parseAs<ChapterPagesDto>()
-        return result.toPages(work, url.pathSegments[3])
+        val result = try {
+            val body = ChapterRequestDto(chapterId).toJsonRequestBody()
+            authorized { client.post("$apiUrl/functions/v1/get-chapter", it, body, ensureSuccess = false) }
+        } catch (_: IOException) {
+            val body = ChapterPagesRequestDto(chapterId).toJsonRequestBody()
+            authorized { client.post("$apiUrl/rest/v1/rpc/get_chapter_pages", it, body, ensureSuccess = false) }
+        }
+        return result.parseAs<ChapterPagesDto>().toPages(work, url.pathSegments[3])
     }
 
     override val supportsFilterFetching = true
