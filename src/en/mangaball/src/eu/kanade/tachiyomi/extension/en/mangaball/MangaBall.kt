@@ -110,9 +110,7 @@ abstract class MangaBall : KeiSource() {
         val segment = url.pathSegments.getOrNull(1) ?: return null
         val titleId = when (url.pathSegments.first()) {
             "title-detail" -> TITLE_ID_REGEX.find(segment)?.value
-
             "chapter-detail" -> fetchChapterPages(url)?.titleId
-
             else -> null
         } ?: return null
 
@@ -123,6 +121,6 @@ abstract class MangaBall : KeiSource() {
         private const val PAGE_SIZE = 24
         private const val LANGUAGE = "en"
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
-        private val TITLE_ID_REGEX = Regex("[0-9a-fA-F]{24}$")
+        private val TITLE_ID_REGEX = Regex("[0-9a-fA-F]{24}")
     }
 }
