@@ -621,6 +621,27 @@
         ]
       },
       {
+        "name": "Nexus Toons",
+        "packageName": "eu.kanade.tachiyomi.extension.pt.nexustoons",
+        "resources": {
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-5/tachiyomi-pt.nexustoons-v1.6.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/nexustoons/res/mipmap-xhdpi/ic_launcher.png",
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-5/tachiyomi-pt.nexustoons-v1.6.1.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "1",
+        "versionName": "1.6.1",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "59196363184588333",
+            "name": "Nexus Toons",
+            "language": "pt-BR",
+            "homeUrl": "https://nexustoons.com"
+          }
+        ]
+      },
+      {
         "name": "OneReader",
         "packageName": "eu.kanade.tachiyomi.extension.pt.onereader",
         "resources": {
