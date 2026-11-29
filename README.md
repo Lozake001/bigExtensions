@@ -6,6 +6,8 @@
   <a href="https://discord.gg/GZvyZ3zCHV"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
+<p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
+
 ## Install
 
 Open **More → Settings → Browse → Extension repos** and add:
