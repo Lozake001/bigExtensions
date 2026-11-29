@@ -8,6 +8,33 @@
   "extensionList": {
     "extensions": [
       {
+        "name": "MangaDex",
+        "packageName": "eu.kanade.tachiyomi.extension.all.mangadex",
+        "resources": {
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-all.mangadex-v1.6.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/all/mangadex/res/mipmap-xhdpi/ic_launcher.png",
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-all.mangadex-v1.6.1.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "1",
+        "versionName": "1.6.1",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "2499283573021220255",
+            "name": "MangaDex",
+            "language": "en",
+            "homeUrl": "https://mangadex.org"
+          },
+          {
+            "id": "2655149515337070132",
+            "name": "MangaDex",
+            "language": "pt-BR",
+            "homeUrl": "https://mangadex.org"
+          }
+        ]
+      },
+      {
         "name": "Asura Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.asurascans",
         "resources": {
@@ -495,6 +522,27 @@
         ]
       },
       {
+        "name": "MangaLivre.to",
+        "packageName": "eu.kanade.tachiyomi.extension.pt.mangalivreto",
+        "resources": {
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-pt.mangalivreto-v1.6.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangalivreto/res/mipmap-xhdpi/ic_launcher.png",
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-pt.mangalivreto-v1.6.1.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "1",
+        "versionName": "1.6.1",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "2067104885524604228",
+            "name": "MangaLivre.to",
+            "language": "pt-BR",
+            "homeUrl": "https://mangalivre.to"
+          }
+        ]
+      },
+      {
         "name": "Manga Online",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangaonline",
         "resources": {
@@ -579,6 +627,27 @@
         ]
       },
       {
+        "name": "ManHQ",
+        "packageName": "eu.kanade.tachiyomi.extension.pt.manhq",
+        "resources": {
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-pt.manhq-v1.6.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/manhq/res/mipmap-xhdpi/ic_launcher.png",
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-pt.manhq-v1.6.1.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "1",
+        "versionName": "1.6.1",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "2014932132949821131",
+            "name": "ManHQ",
+            "language": "pt-BR",
+            "homeUrl": "https://manhq.com.br"
+          }
+        ]
+      },
+      {
         "name": "Monte Tai Scanlator",
         "packageName": "eu.kanade.tachiyomi.extension.pt.montetaiscanlator",
         "resources": {
@@ -659,6 +728,27 @@
             "name": "OneReader",
             "language": "pt-BR",
             "homeUrl": "https://onereader.net"
+          }
+        ]
+      },
+      {
+        "name": "Otakyne",
+        "packageName": "eu.kanade.tachiyomi.extension.pt.otakyne",
+        "resources": {
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-pt.otakyne-v1.6.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/otakyne/res/mipmap-xhdpi/ic_launcher.png",
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-pt.otakyne-v1.6.1.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "1",
+        "versionName": "1.6.1",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "4608987466585335973",
+            "name": "Otakyne",
+            "language": "pt-BR",
+            "homeUrl": "https://otakyne.com"
           }
         ]
       },
