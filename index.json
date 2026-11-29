@@ -11,9 +11,9 @@
         "name": "Asura Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.asurascans",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.asurascans-v1.6.70.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.asurascans-v1.6.70.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/asurascans/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.asurascans-v1.6.70.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.asurascans-v1.6.70.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "70",
@@ -32,9 +32,9 @@
         "name": "Atsumaru",
         "packageName": "eu.kanade.tachiyomi.extension.en.atsumaru",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.atsumaru-v1.6.1.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.atsumaru-v1.6.1.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/atsumaru/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.atsumaru-v1.6.1.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.atsumaru-v1.6.1.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "1",
@@ -53,9 +53,9 @@
         "name": "Comix",
         "packageName": "eu.kanade.tachiyomi.extension.en.comix",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.comix-v1.6.39.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.comix-v1.6.39.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/comix/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.comix-v1.6.39.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.comix-v1.6.39.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "39",
@@ -78,9 +78,9 @@
         "name": "Kagane",
         "packageName": "eu.kanade.tachiyomi.extension.en.kagane",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.kagane-v1.6.33.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.kagane-v1.6.33.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/kagane/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.kagane-v1.6.33.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.kagane-v1.6.33.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "33",
@@ -99,9 +99,9 @@
         "name": "MangaBall",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangaball",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.mangaball-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.mangaball-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/mangaball/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.mangaball-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.mangaball-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -120,9 +120,9 @@
         "name": "MangaDot",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangadot",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.mangadot-v1.6.2.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.mangadot-v1.6.2.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/mangadot/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.mangadot-v1.6.2.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.mangadot-v1.6.2.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "2",
@@ -141,9 +141,9 @@
         "name": "MangaFire",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangafire",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.mangafire-v1.6.32.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.mangafire-v1.6.32.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/mangafire/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.mangafire-v1.6.32.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.mangafire-v1.6.32.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "32",
@@ -162,9 +162,9 @@
         "name": "OniSaga",
         "packageName": "eu.kanade.tachiyomi.extension.en.onisaga",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.onisaga-v1.6.5.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.onisaga-v1.6.5.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/onisaga/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-en.onisaga-v1.6.5.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.onisaga-v1.6.5.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "5",
@@ -183,9 +183,9 @@
         "name": "Acervo Eremita",
         "packageName": "eu.kanade.tachiyomi.extension.pt.acervoeremita",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.acervoeremita-v1.6.4.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.acervoeremita-v1.6.4.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/acervoeremita/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.acervoeremita-v1.6.4.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.acervoeremita-v1.6.4.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "4",
@@ -204,9 +204,9 @@
         "name": "Akaito Mang\u00e1s",
         "packageName": "eu.kanade.tachiyomi.extension.pt.akaitomangas",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.akaitomangas-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.akaitomangas-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/akaitomangas/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.akaitomangas-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.akaitomangas-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -225,9 +225,9 @@
         "name": "AstraToons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.astratoons",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.astratoons-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.astratoons-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/astratoons/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.astratoons-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.astratoons-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -246,9 +246,9 @@
         "name": "Aura Toons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.auratoons",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.auratoons-v1.6.4.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.auratoons-v1.6.4.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/auratoons/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.auratoons-v1.6.4.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.auratoons-v1.6.4.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "4",
@@ -267,9 +267,9 @@
         "name": "Blitz Toons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.blitztoons",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.blitztoons-v1.6.2.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.blitztoons-v1.6.2.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/blitztoons/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.blitztoons-v1.6.2.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.blitztoons-v1.6.2.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "2",
@@ -288,9 +288,9 @@
         "name": "CorujaToon",
         "packageName": "eu.kanade.tachiyomi.extension.pt.corujatoon",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.corujatoon-v1.6.6.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.corujatoon-v1.6.6.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/corujatoon/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.corujatoon-v1.6.6.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.corujatoon-v1.6.6.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "6",
@@ -309,9 +309,9 @@
         "name": "GoMangas",
         "packageName": "eu.kanade.tachiyomi.extension.pt.gomangas",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.gomangas-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.gomangas-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/gomangas/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.gomangas-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.gomangas-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -330,9 +330,9 @@
         "name": "Hipertoon",
         "packageName": "eu.kanade.tachiyomi.extension.pt.hipertoon",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.hipertoon-v1.6.1.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.hipertoon-v1.6.1.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/hipertoon/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.hipertoon-v1.6.1.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.hipertoon-v1.6.1.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "1",
@@ -351,9 +351,9 @@
         "name": "Imperio da Britannia",
         "packageName": "eu.kanade.tachiyomi.extension.pt.imperiodabritannia",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.imperiodabritannia-v1.6.2.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.imperiodabritannia-v1.6.2.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/imperiodabritannia/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.imperiodabritannia-v1.6.2.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.imperiodabritannia-v1.6.2.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "2",
@@ -372,9 +372,9 @@
         "name": "Ink Scan",
         "packageName": "eu.kanade.tachiyomi.extension.pt.inkscan",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.inkscan-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.inkscan-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/inkscan/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.inkscan-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.inkscan-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -393,9 +393,9 @@
         "name": "Kitsune Yako",
         "packageName": "eu.kanade.tachiyomi.extension.pt.kitsuneyako",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.kitsuneyako-v1.6.1.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.kitsuneyako-v1.6.1.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/kitsuneyako/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.kitsuneyako-v1.6.1.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.kitsuneyako-v1.6.1.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "1",
@@ -414,9 +414,9 @@
         "name": "KuroMangas",
         "packageName": "eu.kanade.tachiyomi.extension.pt.kuromangas",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.kuromangas-v1.6.20.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.kuromangas-v1.6.20.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/kuromangas/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.kuromangas-v1.6.20.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.kuromangas-v1.6.20.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "20",
@@ -435,9 +435,9 @@
         "name": "LycanToons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.lycantoons",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.lycantoons-v1.6.4.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.lycantoons-v1.6.4.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/lycantoons/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.lycantoons-v1.6.4.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.lycantoons-v1.6.4.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "4",
@@ -456,9 +456,9 @@
         "name": "Mang\u00e1Dash",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangadash",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangadash-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangadash-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangadash/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangadash-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangadash-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -477,9 +477,9 @@
         "name": "MangaLivre.blog",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangalivreblog",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangalivreblog-v1.6.5.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangalivreblog-v1.6.5.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangalivreblog/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangalivreblog-v1.6.5.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangalivreblog-v1.6.5.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "5",
@@ -498,9 +498,9 @@
         "name": "Manga Online",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangaonline",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangaonline-v1.6.2.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangaonline-v1.6.2.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangaonline/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangaonline-v1.6.2.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangaonline-v1.6.2.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "2",
@@ -519,9 +519,9 @@
         "name": "Mangas Brasuka",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangasbrasuka",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangasbrasuka-v1.6.59.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangasbrasuka-v1.6.59.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangasbrasuka/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangasbrasuka-v1.6.59.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangasbrasuka-v1.6.59.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "59",
@@ -540,9 +540,9 @@
         "name": "MangaStop",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangastop",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangastop-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangastop-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangastop/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangastop-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangastop-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -561,9 +561,9 @@
         "name": "MangoToons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangotoons",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangotoons-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangotoons-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangotoons/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.mangotoons-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.mangotoons-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -582,9 +582,9 @@
         "name": "Monte Tai Scanlator",
         "packageName": "eu.kanade.tachiyomi.extension.pt.montetaiscanlator",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.montetaiscanlator-v1.6.4.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.montetaiscanlator-v1.6.4.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/montetaiscanlator/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.montetaiscanlator-v1.6.4.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.montetaiscanlator-v1.6.4.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "4",
@@ -603,9 +603,9 @@
         "name": "Nexus Mang\u00e1s",
         "packageName": "eu.kanade.tachiyomi.extension.pt.nexusmangas",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.nexusmangas-v1.6.6.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.nexusmangas-v1.6.6.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/nexusmangas/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.nexusmangas-v1.6.6.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.nexusmangas-v1.6.6.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "6",
@@ -624,9 +624,9 @@
         "name": "Nexus Toons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.nexustoons",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-5/tachiyomi-pt.nexustoons-v1.6.1.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.nexustoons-v1.6.1.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/nexustoons/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-5/tachiyomi-pt.nexustoons-v1.6.1.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.nexustoons-v1.6.1.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "1",
@@ -645,9 +645,9 @@
         "name": "OneReader",
         "packageName": "eu.kanade.tachiyomi.extension.pt.onereader",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.onereader-v1.6.2.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.onereader-v1.6.2.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/onereader/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.onereader-v1.6.2.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.onereader-v1.6.2.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "2",
@@ -666,9 +666,9 @@
         "name": "Pizzaria Scan",
         "packageName": "eu.kanade.tachiyomi.extension.pt.pizzariascan",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.pizzariascan-v1.6.1.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.pizzariascan-v1.6.1.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/pizzariascan/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.pizzariascan-v1.6.1.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.pizzariascan-v1.6.1.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "1",
@@ -687,9 +687,9 @@
         "name": "WiComix",
         "packageName": "eu.kanade.tachiyomi.extension.pt.remangas",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.remangas-v1.6.57.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.remangas-v1.6.57.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/remangas/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.remangas-v1.6.57.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.remangas-v1.6.57.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "57",
@@ -708,9 +708,9 @@
         "name": "Roxinha",
         "packageName": "eu.kanade.tachiyomi.extension.pt.roxinha",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.roxinha-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.roxinha-v1.6.3.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/roxinha/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.roxinha-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.roxinha-v1.6.3.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "3",
@@ -729,9 +729,9 @@
         "name": "Yomu Comics",
         "packageName": "eu.kanade.tachiyomi.extension.pt.sssscanlator",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.sssscanlator-v1.6.62.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.sssscanlator-v1.6.62.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/sssscanlator/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.sssscanlator-v1.6.62.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.sssscanlator-v1.6.62.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "62",
@@ -750,9 +750,9 @@
         "name": "Tomato",
         "packageName": "eu.kanade.tachiyomi.extension.pt.tomato",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.tomato-v1.6.6.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.tomato-v1.6.6.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/tomato/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.tomato-v1.6.6.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.tomato-v1.6.6.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "6",
@@ -771,9 +771,9 @@
         "name": "ToonBr",
         "packageName": "eu.kanade.tachiyomi.extension.pt.toonbr",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.toonbr-v1.6.1.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.toonbr-v1.6.1.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/toonbr/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.toonbr-v1.6.1.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.toonbr-v1.6.1.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "1",
@@ -792,9 +792,9 @@
         "name": "Vegitoons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.vegitoons",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.vegitoons-v1.6.14.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.vegitoons-v1.6.14.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/vegitoons/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-4/tachiyomi-pt.vegitoons-v1.6.14.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.vegitoons-v1.6.14.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "14",
