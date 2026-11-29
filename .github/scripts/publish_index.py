@@ -2,6 +2,7 @@ import gzip
 import html
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ CONTENT_WARNINGS = [
     "CONTENT_WARNING_MIXED",
     "CONTENT_WARNING_NSFW",
 ]
+LEGACY_DIR = "legacy"
 OUTDATED_APP_MESSAGE = "Atualize o app para instalar as extensões"
 
 
@@ -88,14 +90,18 @@ def encode_index(index):
     )
 
 
-def icon_url(source_dir, icon_base_url, module, theme):
+def icon_path(source_dir, module, theme):
     candidates = [f"src/{module.replace('.', '/')}/{ICON_FILE}"]
     if theme:
         candidates.append(f"lib-multisrc/{theme}/{ICON_FILE}")
     for candidate in candidates:
         if (source_dir / candidate).exists():
-            return f"{icon_base_url}/{candidate}"
-    return f"{icon_base_url}/core/src/main/{ICON_FILE}"
+            return candidate
+    return f"core/src/main/{ICON_FILE}"
+
+
+def icon_url(source_dir, icon_base_url, module, theme):
+    return f"{icon_base_url}/{icon_path(source_dir, module, theme)}"
 
 
 def built_extension(info_file, source_dir, icon_base_url, release_base_url):
@@ -118,7 +124,7 @@ def built_extension(info_file, source_dir, icon_base_url, release_base_url):
             entry["mirrorUrls"] = source["mirrorUrls"]
         sources.append(entry)
 
-    return {
+    return build_dir / f"outputs/apk/release/{file_name}.apk", {
         "name": info["name"],
         "packageName": info["packageName"],
         "resources": {
@@ -137,6 +143,58 @@ def built_extension(info_file, source_dir, icon_base_url, release_base_url):
 def module_exists(source_dir, package_name):
     module = package_name.removeprefix(PACKAGE_PREFIX)
     return (source_dir / "src" / module.replace(".", "/") / "build.gradle.kts").exists()
+
+
+def write_legacy(source_dir, legacy_dir, extensions, built_apks):
+    apk_dir = legacy_dir / "apk"
+    icon_dir = legacy_dir / "icon"
+    apk_dir.mkdir(parents=True, exist_ok=True)
+    icon_dir.mkdir(parents=True, exist_ok=True)
+    for apk in built_apks:
+        shutil.copyfile(apk, apk_dir / apk.name)
+
+    entries = []
+    for extension in extensions:
+        package_name = extension["packageName"]
+        apk_name = extension["resources"]["apkUrl"].rsplit("/", 1)[1]
+        if not (apk_dir / apk_name).exists():
+            continue
+        module = package_name.removeprefix(PACKAGE_PREFIX)
+        icon = extension["resources"]["iconUrl"].split("@main/", 1)[1]
+        shutil.copyfile(source_dir / icon, icon_dir / f"{package_name}.png")
+        languages = {source["language"] for source in extension["sources"]}
+        entries.append(
+            {
+                "name": f"Tachiyomi: {extension['name']}",
+                "pkg": package_name,
+                "apk": apk_name,
+                "lang": languages.pop() if len(languages) == 1 else "all",
+                "code": int(extension["versionCode"]),
+                "version": extension["versionName"],
+                "nsfw": 0 if extension["contentWarning"] == CONTENT_WARNINGS[1] else 1,
+                "sources": [
+                    {
+                        "name": source["name"],
+                        "lang": source["language"],
+                        "id": source["id"],
+                        "baseUrl": source["homeUrl"],
+                    }
+                    for source in extension["sources"]
+                ],
+            },
+        )
+
+    published_apks = {entry["apk"] for entry in entries}
+    published_icons = {f"{entry['pkg']}.png" for entry in entries}
+    for stale in [f for f in apk_dir.iterdir() if f.name not in published_apks]:
+        stale.unlink()
+    for stale in [f for f in icon_dir.iterdir() if f.name not in published_icons]:
+        stale.unlink()
+    (legacy_dir / "index.min.json").write_text(
+        json.dumps(entries, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    return len(entries)
 
 
 def write_json(path, value, ensure_ascii=True):
@@ -162,10 +220,11 @@ def main():
     if index_path.exists():
         published = json.loads(index_path.read_text(encoding="utf-8"))["extensionList"]["extensions"]
 
-    built = [
+    results = [
         built_extension(info_file, source_dir, icon_base_url, release_base_url)
         for info_file in source_dir.glob("src/*/*/build/keiyoushi-source-info.json")
     ]
+    built = [extension for _, extension in results]
     built_packages = {extension["packageName"] for extension in built}
     kept = [
         extension
@@ -222,6 +281,8 @@ def main():
         f"{links}</pre>\n</body>\n</html>\n",
         encoding="utf-8",
     )
+    legacy_count = write_legacy(source_dir, repo_dir / LEGACY_DIR, extensions, [apk for apk, _ in results])
+    print(f"{legacy_count} in the legacy index")
     replaced = sum(1 for extension in published if extension["packageName"] in built_packages)
     print(f"{len(built)} built, {len(kept)} kept, {len(published) - len(kept) - replaced} removed")
 
