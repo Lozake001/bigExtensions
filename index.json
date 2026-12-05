@@ -441,13 +441,13 @@
         "name": "KuroMangas",
         "packageName": "eu.kanade.tachiyomi.extension.pt.kuromangas",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.kuromangas-v1.6.20.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-8/tachiyomi-pt.kuromangas-v1.6.21.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/kuromangas/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.kuromangas-v1.6.20.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-8/tachiyomi-pt.kuromangas-v1.6.21.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "20",
-        "versionName": "1.6.20",
+        "versionCode": "21",
+        "versionName": "1.6.21",
         "contentWarning": "CONTENT_WARNING_SAFE",
         "sources": [
           {
