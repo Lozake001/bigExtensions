@@ -131,6 +131,11 @@ class ChapterPagesResponse(
 )
 
 @Serializable
+class ApiErrorDto(
+    val error: String? = null,
+)
+
+@Serializable
 class LoginDto(
     val email: String,
     val password: String,

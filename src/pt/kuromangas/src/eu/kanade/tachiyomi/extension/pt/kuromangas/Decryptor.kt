@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.extension.pt.kuromangas
 
+import android.net.Uri
 import android.util.Base64
 import eu.kanade.tachiyomi.util.asJsoup
 import keiyoushi.utils.parseAs
@@ -26,6 +27,10 @@ const val TOKEN_COOKIE = "_sq"
 const val DATA_KEY_HEADER = "x-rq-tag"
 private const val SECURE_FIELD = "\"_v_secure\""
 private const val BODY_PEEK_BYTES = 512L
+private const val CHALLENGE_HEADER = "cf-mitigated"
+private const val CHALLENGE_VALUE = "challenge"
+private const val RESTRICTED_CODE = "LOGIN_RESTRICTED"
+private const val RESTRICTED_MESSAGE = "A Kuro está em manutenção e limitou o acesso por enquanto. Tente novamente mais tarde."
 private const val LOGIN_EXPIRED_MESSAGE = "Sessão recusada pelo site. Refaça o login no WebView ou revise email e senha nas configurações."
 
 private val encKeyRegex = Regex("""ENCRYPTION_KEY\s*[:=]\s*["']([^"']+)["']""")
@@ -33,7 +38,7 @@ private val encKeyRegex = Regex("""ENCRYPTION_KEY\s*[:=]\s*["']([^"']+)["']""")
 class KuroMangasDecryptor(
     val baseUrl: String,
     val client: OkHttpClient,
-    val relogin: () -> Boolean,
+    val relogin: (String?) -> Boolean,
 ) {
     private var viteApiEncKey: String? = DEFAULT_ENC_KEY
 
@@ -47,20 +52,21 @@ class KuroMangasDecryptor(
 
         fun newRequest(): Request {
             val request = chain.request()
-            val token = client.getCookie(baseUrl, TOKEN_COOKIE) ?: return request
+            val token = client.getSessionToken(baseUrl) ?: return request
             return request.newBuilder()
                 .header(TOKEN_HEADER, token)
                 .build()
         }
 
         fun execute(request: Request, retried: Boolean): Response {
-            val response = chain.proceed(request)
+            val response = chain.proceed(request).throwIfRestricted()
+            if (response.header(CHALLENGE_HEADER) == CHALLENGE_VALUE) return response
 
             if (response.code == 401 || response.code == 403) {
                 val reason = runCatching { response.peekBody(BODY_PEEK_BYTES).string() }.getOrDefault("")
                 response.close()
                 if (retried) throw IOException("$LOGIN_EXPIRED_MESSAGE (${response.code}) $reason")
-                relogin()
+                relogin(request.header(TOKEN_HEADER))
                 return execute(newRequest(), true)
             }
 
@@ -147,6 +153,16 @@ class KuroMangasDecryptor(
         }
         return Pair(derived.copyOfRange(0, keyLen), derived.copyOfRange(keyLen, keyLen + ivLen))
     }
+}
+
+fun OkHttpClient.getSessionToken(baseUrl: String): String? = getCookie(baseUrl, TOKEN_COOKIE)?.let { Uri.decode(it) }
+
+fun Response.throwIfRestricted(): Response {
+    if (code == 503 && peekBody(BODY_PEEK_BYTES).string().contains(RESTRICTED_CODE)) {
+        close()
+        throw IOException(RESTRICTED_MESSAGE)
+    }
+    return this
 }
 
 class Rabbit {

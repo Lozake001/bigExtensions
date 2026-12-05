@@ -40,6 +40,14 @@ abstract class KuroMangas :
 
     private val apiHost get() = baseUrl.toHttpUrl().host
 
+    private val loginLock = Any()
+
+    private val loginClient by lazy {
+        network.client.newBuilder()
+            .addInterceptor { chain -> chain.proceed(chain.request()).throwIfRestricted() }
+            .build()
+    }
+
     override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = apply {
         addInterceptor { chain ->
             val request = chain.request()
@@ -173,15 +181,16 @@ abstract class KuroMangas :
         val parts = chapter.url.removePrefix("/chapter/").split("/")
         val mangaId = parts.getOrNull(0) ?: ""
         val chapterId = parts.getOrNull(1) ?: ""
-        return "$baseUrl/reader/$mangaId/$chapterId"
+        return "$baseUrl/read/$mangaId/$chapterId"
     }
 
-    private fun checkLogin(): Boolean {
-        if (hasSession()) return true
-        return relogin()
+    private fun checkLogin(): Boolean = hasSession() || synchronized(loginLock) { hasSession() || authenticate() }
+
+    private fun relogin(rejectedToken: String?): Boolean = synchronized(loginLock) {
+        (hasSession() && client.getSessionToken(baseUrl) != rejectedToken) || authenticate()
     }
 
-    private fun relogin(): Boolean {
+    private fun authenticate(): Boolean {
         val email = preferences.getString(PREF_EMAIL, "") ?: ""
         val password = preferences.getString(PREF_PASSWORD, "") ?: ""
         if (email.isEmpty() || password.isEmpty()) {
@@ -198,9 +207,15 @@ abstract class KuroMangas :
         val request = Request.Builder()
             .url("$apiUrl/auth/login")
             .headers(headers)
+            .apply { client.getSessionToken(baseUrl)?.let { header(TOKEN_HEADER, it) } }
             .post(LoginDto(email, password, rememberMe = true).toJsonRequestBody())
             .build()
-        network.client.newCall(request).execute().close()
+        loginClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                val reason = runCatching { response.parseAs<ApiErrorDto>().error }.getOrNull()
+                throw IOException("Falha no login (${response.code}): ${reason ?: "confira o email e a senha nas configurações."}")
+            }
+        }
     }
 
     override fun setupPreferenceScreen(screen: PreferenceScreen) {
@@ -236,7 +251,7 @@ abstract class KuroMangas :
         private const val PREF_PASSWORD = "kuromangas_password"
         private const val SESSION_COOKIE = "kuro_session"
         private const val LOGIN_REQUIRED_MESSAGE = "Faça login no WebView ou insira email e senha nas configurações e tente novamente."
-        private val MANGA_PATH_SEGMENTS = listOf("manga", "reader")
+        private val MANGA_PATH_SEGMENTS = listOf("manga", "read")
     }
 }
 
