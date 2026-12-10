@@ -12,10 +12,11 @@ internal interface TypesenseFilter {
 
 private class SortOption(
     val name: String,
-    val value: String,
+    val value: String?,
 )
 
 private val SORT_OPTIONS = listOf(
+    SortOption("Best match", null),
     SortOption("Title", "title"),
     SortOption("Views", "views"),
     SortOption("Trending", "trending"),
@@ -28,13 +29,14 @@ internal class SortFilter :
     Filter.Sort(
         "Sort by",
         SORT_OPTIONS.map(SortOption::name).toTypedArray(),
-        Selection(3, false),
+        Selection(0, false),
     ) {
-    val sortBy: String
+    val sortBy: String?
         get() {
-            val selection = state ?: Selection(3, false)
+            val selection = state ?: return null
+            val field = SORT_OPTIONS[selection.index].value ?: return null
             val direction = if (selection.ascending) "asc" else "desc"
-            return "${SORT_OPTIONS[selection.index].value}:$direction"
+            return "$field:$direction"
         }
 }
 
@@ -52,8 +54,12 @@ internal open class MultiSelectFilter(
     options.map { (name, value) -> MultiSelectOption(name, value) },
 ),
     TypesenseFilter {
+    protected open fun indexedValues(value: String) = listOf(value)
+
     override fun toConditions(): List<String> {
-        val selected = state.filter { it.state }.map { "`${it.value}`" }
+        val selected = state.filter { it.state }
+            .flatMap { indexedValues(it.value) }
+            .map { "`$it`" }
         return if (selected.isEmpty()) {
             emptyList()
         } else {
@@ -62,7 +68,9 @@ internal open class MultiSelectFilter(
     }
 }
 
-internal class TypeFilter(options: List<Pair<String, String>>) : MultiSelectFilter("Type", "type", options)
+internal class TypeFilter(options: List<Pair<String, String>>) : MultiSelectFilter("Type", "type", options) {
+    override fun indexedValues(value: String) = if (value == "Manhwa") listOf(value, "Manwha") else listOf(value)
+}
 
 internal class StatusFilter(options: List<Pair<String, String>>) : MultiSelectFilter("Status", "status", options)
 

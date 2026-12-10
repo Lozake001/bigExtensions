@@ -33,6 +33,8 @@ abstract class Atsumaru : KeiSource() {
     )
 
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
+        val sortBy = filters.firstInstanceOrNull<SortFilter>()?.sortBy
+            ?: DEFAULT_SORT_BY.takeIf { query.isBlank() }
         val url = "$baseUrl/collections/manga/documents/search".toHttpUrl().newBuilder()
             .addQueryParameter("q", query.ifBlank { "*" })
             .addQueryParameter("query_by", QUERY_BY)
@@ -47,10 +49,7 @@ abstract class Atsumaru : KeiSource() {
             .addQueryParameter("filter_by", filters.toTypesenseFilter())
             .addQueryParameter("page", page.toString())
             .addQueryParameter("per_page", PAGE_SIZE.toString())
-            .addQueryParameter(
-                "sort_by",
-                filters.firstInstanceOrNull<SortFilter>()?.sortBy ?: DEFAULT_SORT_BY,
-            )
+            .apply { sortBy?.let { addQueryParameter("sort_by", it) } }
             .build()
 
         val response = client.get(url).parseAs<TypesenseSearchResponse>()

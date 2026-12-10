@@ -105,7 +105,7 @@ class MangaPageDto(
             ?.joinToString()
         description = buildDescription()
         genre = buildList {
-            add(this@MangaPageDto.type)
+            add(this@MangaPageDto.type.let { if (it == "Manwha") "Manhwa" else it })
             addAll(genres.map(TermDto::name))
             addAll(tags.map(TermDto::name))
             if (isAdult) add("Adult")
