@@ -6,7 +6,7 @@ plugins {
 
 keiyoushi {
     name = "Comix"
-    versionCode = 39
+    versionCode = 40
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
@@ -14,13 +14,18 @@ keiyoushi {
         lang = "en"
         baseUrl {
             mirrors(
-                "https://comix.to",
+                "https://comix.li",
+                "https://comix.st",
                 "https://comix.ws",
             )
         }
     }
 
     deeplink {
+        host("comix.li")
+        host("www.comix.li")
+        host("comix.st")
+        host("www.comix.st")
         host("comix.to")
         host("www.comix.to")
         host("comix.ws")

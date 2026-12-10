@@ -27,6 +27,7 @@ import keiyoushi.utils.int
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.runWebView
 import keiyoushi.utils.string
+import keiyoushi.utils.toJsonString
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonElement
@@ -103,155 +104,38 @@ abstract class Comix :
     }
 
     private suspend fun getMangaListFromBrowse(url: HttpUrl): MangasPage {
-        getSigned<SearchResponse>("/api/v1/manga", nativeMangaParams(url))?.let { response ->
-            return MangasPage(
-                response.result.items.map { it.toBasicSManga(preferences.posterQuality()).resolveThumbnail() },
-                response.result.hasNextPage(),
-            )
-        }
+        val params = nativeMangaParams(url)
+        val response = getSigned<SearchResponse>("/api/v1/manga", params) ?: getWebViewMangaList(params)
 
-        val document = client.get(url).asJsoup()
-        val contentRating = url.queryParameter("content_rating")
-            ?: preferences.contentRating()
-        val effectiveContentRating = contentRating
-            .split(',')
-            .lastOrNull { it.isNotBlank() }
-            .orEmpty()
-            .ifEmpty { "pornographic" }
-        val expectedKeyword = JSONObject.quote(
-            url.queryParameter("q") ?: url.queryParameter("keyword").orEmpty(),
+        return MangasPage(
+            response.result.items.map { it.toBasicSManga(preferences.posterQuality()).resolveThumbnail() },
+            response.result.hasNextPage(),
         )
-        val searchResponse = document.extractBrowseResponse() ?: runInWebView(
-            document = document,
-            initializationScript = """
-                (function () {
-                    const key = 'settings_v2';
-                    let settings = {};
-                    try {
-                        settings = JSON.parse(localStorage.getItem(key) || '{}');
-                    } catch (e) {}
-                    settings.state = {
-                        ...(settings.state || {}),
-                        contentFilter: '$effectiveContentRating'
-                    };
-                    if (settings.version === undefined) settings.version = 0;
-                    localStorage.setItem(key, JSON.stringify(settings));
-                })();
-            """.trimIndent(),
-            buildScript = { passPayloadName, _ ->
-                """
-                    (function () {
-                        const payloadKey = '__comixBrowsePayload';
-                        const expectedKeyword = $expectedKeyword;
-                        const capture = (parsed, allowEmpty = false) => {
-                            try {
-                                if (parsed && Array.isArray(parsed.items)) {
-                                    parsed = { result: parsed };
-                                }
-                                if (
-                                    parsed &&
-                                    parsed.result &&
-                                    Array.isArray(parsed.result.items) &&
-                                    (allowEmpty || parsed.result.items.length > 0)
-                                ) {
-                                    window[payloadKey] = JSON.stringify(parsed);
-                                    window.$passPayloadName(window[payloadKey]);
-                                    return true;
-                                }
-                            } catch (e) {}
-                            return false;
-                        };
-
-                        if (window[payloadKey]) return window[payloadKey];
-
-                        try {
-                            const raw = document.querySelector('script#initial-data')?.textContent;
-                            const queries = raw && JSON.parse(raw).queries;
-                            if (queries) Object.values(queries).some(capture);
-                        } catch (e) {}
-
-                        if (window[payloadKey]) return window[payloadKey];
-                        if (window.__comixBrowseCaptureInstalled) return null;
-                        window.__comixBrowseCaptureInstalled = true;
-
-                        const captureText = text => {
-                            try {
-                                if (text) capture(JSON.parse(text), true);
-                            } catch (e) {}
-                        };
-
-                        const shouldCaptureUrl = rawUrl => {
-                            try {
-                                const url = new URL(rawUrl || '', window.location.origin);
-                                if (!url.pathname.includes('/api/v1/manga')) return false;
-                                if (!expectedKeyword) return true;
-                                return url.searchParams.get('keyword') === expectedKeyword;
-                            } catch (e) {
-                                return false;
-                            }
-                        };
-
-                        const originalFetch = window.fetch;
-                        if (typeof originalFetch === 'function') {
-                            window.fetch = function () {
-                                return originalFetch.apply(this, arguments).then(response => {
-                                    try {
-                                        const url = response && response.url || '';
-                                        if (shouldCaptureUrl(url)) {
-                                            response.clone().text().then(captureText).catch(() => {});
-                                        }
-                                    } catch (e) {}
-                                    return response;
-                                });
-                            };
-                        }
-
-                        const originalOpen = XMLHttpRequest.prototype.open;
-                        const originalSend = XMLHttpRequest.prototype.send;
-                        XMLHttpRequest.prototype.open = function (method, url) {
-                            this.__comixBrowseUrl = String(url || '');
-                            return originalOpen.apply(this, arguments);
-                        };
-                        XMLHttpRequest.prototype.send = function () {
-                            this.addEventListener('load', function () {
-                                try {
-                                    if (shouldCaptureUrl(this.__comixBrowseUrl)) {
-                                        captureText(this.responseText);
-                                    }
-                                } catch (e) {}
-                            });
-                            return originalSend.apply(this, arguments);
-                        };
-
-                        const originalParse = JSON.parse;
-                        const proxiedParse = new Proxy(originalParse, {
-                            apply(target, thisArg, args) {
-                                const parsed = Reflect.apply(target, thisArg, args);
-                                if (!expectedKeyword) capture(parsed);
-                                return parsed;
-                            }
-                        });
-                        JSON.parse = proxiedParse;
-                        return window[payloadKey] || null;
-                    })();
-                """.trimIndent()
-            },
-        ).parseAs<SearchResponse>()
-
-        val mangaList = searchResponse.result.items.map {
-            it.toBasicSManga(preferences.posterQuality()).resolveThumbnail()
-        }
-        return MangasPage(mangaList, searchResponse.result.hasNextPage())
     }
 
-    private fun Document.extractBrowseResponse(): SearchResponse? {
-        val queries = runCatching { extractInitialQueries() }.getOrNull() ?: return null
+    private suspend fun getWebViewMangaList(params: Map<String, List<String>>): SearchResponse {
+        val document = client.get("$baseUrl/browse").asJsoup()
+        val payload = runWithSiteApi(
+            document,
+            """
+                const params = {};
+                for (const [name, values] of Object.entries(${params.toJsonString()})) {
+                    const nested = name.match(/^(\w+)\[(\w+)\]$/);
+                    if (nested) {
+                        params[nested[1]] = params[nested[1]] || {};
+                        params[nested[1]][nested[2]] = values[0];
+                    } else if (name.endsWith('[]')) {
+                        params[name.slice(0, -2)] = values;
+                    } else {
+                        params[name] = values[0];
+                    }
+                }
+                const response = await apiGet('/manga', { params });
+                pass(JSON.stringify({ result: response?.result ?? response }));
+            """.trimIndent(),
+        )
 
-        return queries.values.firstNotNullOfOrNull { value ->
-            runCatching { value.parseAs<SearchResponse>() }
-                .getOrNull()
-                ?.takeIf { it.result.items.isNotEmpty() }
-        }
+        return payload.parseAs()
     }
 
     private fun Document.extractInitialQueries(): JsonObject {
@@ -324,7 +208,8 @@ abstract class Comix :
     }
 
     override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
-        if (url.host.removePrefix("www.") != baseUrl.toHttpUrl().host.removePrefix("www.")) return null
+        val host = url.host.removePrefix("www.")
+        if (host != baseUrl.toHttpUrl().host.removePrefix("www.") && host !in COMIX_HOSTS) return null
         if (url.pathSegments.size < 2 || url.pathSegments[0] != "title") return null
 
         val mangaSlug = url.pathSegments[1]
@@ -801,7 +686,6 @@ abstract class Comix :
 
     private suspend fun runInWebView(
         document: Document,
-        initializationScript: String? = null,
         buildScript: (passPayloadName: String, rejectName: String) -> String,
     ): String {
         val timeoutDeadline = AtomicLong(
@@ -826,12 +710,7 @@ abstract class Comix :
                         System.nanoTime() + WEBVIEW_TIMEOUT_SECONDS.seconds.inWholeNanoseconds,
                     )
                 }
-                val allowed = requestUrl.host == sourceHost ||
-                    requestUrl.host.endsWith(".$sourceHost") ||
-                    requestUrl.host == "comix.to" ||
-                    requestUrl.host.endsWith(".comix.to") ||
-                    requestUrl.host == "comix.ws" ||
-                    requestUrl.host.endsWith(".comix.ws") ||
+                val allowed = (COMIX_HOSTS + sourceHost).any { requestUrl.host == it || requestUrl.host.endsWith(".$it") } ||
                     requestUrl.host == "challenges.cloudflare.com"
                 if (allowed) null else emptyResponse
             }
@@ -878,7 +757,6 @@ abstract class Comix :
                         window.$errorBridgeName.post(String(error?.message || error));
                     };
                 })();
-                ${initializationScript.orEmpty()}
             """.trimIndent()
             val html = document.clone().apply {
                 head().prependElement("script").append(bootstrapScript)
@@ -1072,6 +950,7 @@ abstract class Comix :
         private const val MAX_CHAPTER_PAGES = 200
         private const val CAPTCHA_MESSAGE = "Comix asks for a security check. Open the title in WebView, solve it, then refresh."
         private const val OFFICIAL_GROUP_ID = 10702
+        private val COMIX_HOSTS = listOf("comix.li", "comix.st", "comix.ws", "comix.to")
         private const val HEX = "0123456789ABCDEF"
         private const val URI_COMPONENT_SAFE_CHARS = "-_.!~*'()"
         private const val TAG_ID_CACHE_SIZE = 50
