@@ -82,24 +82,24 @@ abstract class MangaFire :
         return MangasPage(mangas, data.meta?.hasNext ?: false)
     }
 
-    private val authorIdCache = object : LinkedHashMap<String, String?>() {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String?>?) = size > 20
+    private val authorTagCache = object : LinkedHashMap<String, TagDto?>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TagDto?>?) = size > 20
     }
 
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
         val authorQuery = filters.firstInstanceOrNull<AuthorFilter>()?.state.orEmpty().trim()
-        var authorId: String? = null
+        var authorTag: TagDto? = null
 
         if (authorQuery.isNotBlank()) {
-            authorId = authorIdCache.getOrPut(authorQuery) {
+            authorTag = authorTagCache.getOrPut(authorQuery) {
                 val tagUrl = "$baseUrl/api/tags".toHttpUrl().newBuilder().apply {
                     addQueryParameter("keyword", authorQuery)
                 }.build()
                 val tags = client.get(tagUrl).parseAs<TagResponse>()
-                tags.data.firstOrNull { it.type == "author" || it.type == "artist" }?.id?.toString()
+                tags.data.firstOrNull { it.type == "author" || it.type == "artist" }
             }
 
-            if (authorId == null) {
+            if (authorTag == null) {
                 return MangasPage(emptyList(), false)
             }
         }
@@ -111,9 +111,7 @@ abstract class MangaFire :
             addQueryParameter("page", page.toString())
             addQueryParameter("limit", "50")
 
-            if (authorId != null) {
-                addQueryParameter("authors[]", authorId)
-            }
+            authorTag?.let { addQueryParameter("${it.type}s[]", it.id.toString()) }
 
             filters
                 .filterIsInstance<UriFilter>()

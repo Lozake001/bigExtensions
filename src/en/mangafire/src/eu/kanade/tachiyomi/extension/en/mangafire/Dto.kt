@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.serialization.Serializable
 import org.jsoup.Jsoup
+import kotlin.math.floor
 
 @Serializable
 class ApiResponse<T>(
@@ -121,6 +122,7 @@ class ChapterDto(
 
             else -> when (val extractedNumber = chapterRegex.find(this@ChapterDto.name)?.value?.toFloatOrNull()) {
                 null -> number to "Ch. ${number.toString().removeSuffix(".0")} - ${this@ChapterDto.name}"
+                floor(number) -> number to this@ChapterDto.name
                 else -> extractedNumber to this@ChapterDto.name
             }
         }.let { (a, b) ->
