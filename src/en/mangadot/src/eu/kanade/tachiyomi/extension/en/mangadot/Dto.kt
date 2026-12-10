@@ -37,7 +37,7 @@ class MangaListItemDto(
     fun toSManga(baseUrl: String) = SManga.create().apply {
         url = id.toString()
         title = this@MangaListItemDto.title
-        thumbnail_url = photo?.toAbsoluteUrl(baseUrl)
+        thumbnail_url = photo?.takeIf(String::isNotEmpty)?.toAbsoluteUrl(baseUrl)
         status = this@MangaListItemDto.status.toMangaStatus()
         genre = countryOfOrigin.toPublicationType()
     }
@@ -70,7 +70,7 @@ class MangaDetailDto(
     fun toSManga(baseUrl: String, totalChapters: Int) = SManga.create().apply {
         url = id.toString()
         title = this@MangaDetailDto.title
-        thumbnail_url = photo?.toAbsoluteUrl(baseUrl)
+        thumbnail_url = photo?.takeIf(String::isNotEmpty)?.toAbsoluteUrl(baseUrl)
         author = authors.decodeNames()
         artist = artists.decodeNames()
         status = this@MangaDetailDto.status.toMangaStatus()
