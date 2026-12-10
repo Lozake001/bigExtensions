@@ -6,16 +6,18 @@ plugins {
 
 keiyoushi {
     name = "MangaBall"
-    versionCode = 3
+    versionCode = 4
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
     source {
         lang = "en"
-        baseUrl = "https://mangaball.com"
+        baseUrl = "https://mangaball.net"
     }
 
     deeplink {
+        host("mangaball.net")
+        host("mangaball.com")
         path("/title-detail/..*")
         path("/chapter-detail/..*")
     }

@@ -105,7 +105,8 @@ abstract class MangaBall : KeiSource() {
     override fun getChapterUrl(chapter: SChapter): String = "$baseUrl/chapter-detail/${chapter.url}"
 
     override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
-        if (url.host.removePrefix("www.") != baseUrl.toHttpUrl().host.removePrefix("www.")) return null
+        val host = url.host.removePrefix("www.")
+        if (host != baseUrl.toHttpUrl().host && host != PREVIOUS_HOST) return null
 
         val segment = url.pathSegments.getOrNull(1) ?: return null
         val titleId = when (url.pathSegments.first()) {
@@ -120,6 +121,7 @@ abstract class MangaBall : KeiSource() {
     companion object {
         private const val PAGE_SIZE = 24
         private const val LANGUAGE = "en"
+        private const val PREVIOUS_HOST = "mangaball.com"
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
         private val TITLE_ID_REGEX = Regex("[0-9a-fA-F]{24}")
     }
