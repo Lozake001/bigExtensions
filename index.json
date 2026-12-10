@@ -80,22 +80,23 @@
         "name": "Comix",
         "packageName": "eu.kanade.tachiyomi.extension.en.comix",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.comix-v1.6.39.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-9/tachiyomi-en.comix-v1.6.40.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/comix/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-en.comix-v1.6.39.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-9/tachiyomi-en.comix-v1.6.40.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "39",
-        "versionName": "1.6.39",
+        "versionCode": "40",
+        "versionName": "1.6.40",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "7537715367149829912",
             "name": "Comix",
             "language": "en",
-            "homeUrl": "https://comix.to",
+            "homeUrl": "https://comix.li",
             "mirrorUrls": [
-              "https://comix.to",
+              "https://comix.li",
+              "https://comix.st",
               "https://comix.ws"
             ]
           }
