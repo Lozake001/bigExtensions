@@ -28,6 +28,12 @@ abstract class MangaDex : KeiSource() {
 
     private val apiLang get() = lang.lowercase()
 
+    private val allLanguages get() = lang == "all"
+
+    private fun HttpUrl.Builder.addLanguageFilter(parameter: String) = apply {
+        if (!allLanguages) addQueryParameter(parameter, apiLang)
+    }
+
     override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(AT_HOME_PERMITS, 1.minutes) { it.isAtHome() }
         .rateLimit(3) { it.host == API_HOST }
 
@@ -41,7 +47,7 @@ abstract class MangaDex : KeiSource() {
         val chapterUrl = "$API_URL/chapter".toHttpUrl().newBuilder()
             .addQueryParameter("limit", LATEST_SIZE.toString())
             .addQueryParameter("offset", ((page - 1) * LATEST_SIZE).toString())
-            .addQueryParameter("translatedLanguage[]", apiLang)
+            .addLanguageFilter("translatedLanguage[]")
             .addQueryParameter("order[readableAt]", "desc")
             .addQueryParameter("includeFutureUpdates", "0")
             .addQueryParameter("includeExternalUrl", "0")
@@ -73,7 +79,7 @@ abstract class MangaDex : KeiSource() {
             .addQueryParameter("limit", PAGE_SIZE.toString())
             .addQueryParameter("offset", ((page - 1) * PAGE_SIZE).toString())
             .addQueryParameter("includes[]", "cover_art")
-            .addQueryParameter("availableTranslatedLanguage[]", apiLang)
+            .addLanguageFilter("availableTranslatedLanguage[]")
             .addQueryParameter("hasAvailableChapters", "true")
             .apply {
                 query.trim().takeIf(String::isNotEmpty)?.let { addQueryParameter("title", it) }
@@ -130,7 +136,7 @@ abstract class MangaDex : KeiSource() {
             val url = "$API_URL/manga/$id/feed".toHttpUrl().newBuilder()
                 .addQueryParameter("limit", FEED_SIZE.toString())
                 .addQueryParameter("offset", offset.toString())
-                .addQueryParameter("translatedLanguage[]", apiLang)
+                .addLanguageFilter("translatedLanguage[]")
                 .addQueryParameter("order[volume]", "desc")
                 .addQueryParameter("order[chapter]", "desc")
                 .addQueryParameter("includes[]", "scanlation_group")
@@ -138,11 +144,19 @@ abstract class MangaDex : KeiSource() {
                 .apply { ContentRatingFilter.RATINGS.forEach { addQueryParameter("contentRating[]", it.second) } }
                 .build()
             val feed = client.get(url).parseAs<ChapterListDto>()
-            result += feed.toSChapters(now)
+            result += feed.toSChapters(now, allLanguages)
             offset += FEED_SIZE
         } while (feed.hasNextPage)
 
-        return result
+        return if (allLanguages) result.interleaveLanguages() else result
+    }
+
+    private fun List<SChapter>.interleaveLanguages(): List<SChapter> {
+        val queues = groupBy { it.memo }.values.map { ArrayDeque(it) }
+
+        return List(size) {
+            queues.filter { it.isNotEmpty() }.maxBy { it.first().chapter_number }.removeFirst()
+        }
     }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> = client

@@ -6,7 +6,7 @@ plugins {
 
 keiyoushi {
     name = "MangaDex"
-    versionCode = 1
+    versionCode = 2
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
@@ -17,6 +17,11 @@ keiyoushi {
 
     source {
         lang = "pt-BR"
+        baseUrl = "https://mangadex.org"
+    }
+
+    source {
+        lang = "all"
         baseUrl = "https://mangadex.org"
     }
 }

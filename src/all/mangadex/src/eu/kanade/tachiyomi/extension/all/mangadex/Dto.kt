@@ -4,6 +4,8 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import keiyoushi.utils.tryParse
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.time.Instant
 
 private const val COVER_URL = "https://uploads.mangadex.org/covers"
@@ -14,6 +16,14 @@ private fun Map<String, String>.localized(lang: String): String? = (this[lang] ?
     ?.takeIf(String::isNotEmpty)
 
 private fun String.capitalized() = replaceFirstChar(Char::uppercase)
+
+private fun String.toMihonLanguage() = when (val code = lowercase()) {
+    "pt-br" -> "pt-BR"
+    "es-la" -> "es-419"
+    "zh" -> "zh-Hans"
+    "zh-hk" -> "zh-Hant"
+    else -> code
+}
 
 @Serializable
 class MangaListDto(
@@ -138,7 +148,7 @@ class ChapterListDto(
 ) {
     val hasNextPage get() = offset + limit < minOf(total, MAX_RESULTS)
 
-    fun toSChapters(now: Long) = data.filter { it.isReadable(now) }.map(ChapterDto::toSChapter)
+    fun toSChapters(now: Long, tagLanguage: Boolean) = data.filter { it.isReadable(now) }.map { it.toSChapter(tagLanguage) }
 
     fun mangaIds(now: Long) = data.filter { it.isReadable(now) }.mapNotNull(ChapterDto::mangaId).distinct()
 }
@@ -155,7 +165,7 @@ class ChapterDto(
         attributes.externalUrl == null &&
         Instant.tryParse(attributes.publishAt) <= now
 
-    fun toSChapter() = SChapter.create().apply {
+    fun toSChapter(tagLanguage: Boolean) = SChapter.create().apply {
         val number = listOfNotNull(
             attributes.volume?.takeIf(String::isNotBlank)?.let { "Vol.$it" },
             attributes.chapter?.takeIf(String::isNotBlank)?.let { "Ch.$it" },
@@ -169,6 +179,10 @@ class ChapterDto(
             .mapNotNull { it.attributes?.name?.trim()?.takeIf(String::isNotEmpty) }
             .takeIf(List<String>::isNotEmpty)
             ?.joinToString()
+        val language = attributes.translatedLanguage
+        if (tagLanguage && language != null) {
+            memo = buildJsonObject { put("mihon.lang", language.toMihonLanguage()) }
+        }
     }
 }
 
@@ -180,6 +194,7 @@ class ChapterAttributesDto(
     val externalUrl: String? = null,
     val publishAt: String? = null,
     val isUnavailable: Boolean = false,
+    val translatedLanguage: String? = null,
 )
 
 @Serializable
