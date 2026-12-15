@@ -11,13 +11,13 @@
         "name": "MangaDex",
         "packageName": "eu.kanade.tachiyomi.extension.all.mangadex",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-all.mangadex-v1.6.1.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-all.mangadex-v1.6.2.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/all/mangadex/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-7/tachiyomi-all.mangadex-v1.6.1.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-all.mangadex-v1.6.2.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "1",
-        "versionName": "1.6.1",
+        "versionCode": "2",
+        "versionName": "1.6.2",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -30,6 +30,12 @@
             "id": "2655149515337070132",
             "name": "MangaDex",
             "language": "pt-BR",
+            "homeUrl": "https://mangadex.org"
+          },
+          {
+            "id": "6404943692147160087",
+            "name": "MangaDex",
+            "language": "all",
             "homeUrl": "https://mangadex.org"
           }
         ]
@@ -127,19 +133,25 @@
         "name": "MangaBall",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangaball",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-10/tachiyomi-en.mangaball-v1.6.4.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-en.mangaball-v1.6.5.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/mangaball/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-10/tachiyomi-en.mangaball-v1.6.4.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-en.mangaball-v1.6.5.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "4",
-        "versionName": "1.6.4",
+        "versionCode": "5",
+        "versionName": "1.6.5",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "4778354629668307586",
             "name": "MangaBall",
             "language": "en",
+            "homeUrl": "https://mangaball.net"
+          },
+          {
+            "id": "1971134785125719418",
+            "name": "MangaBall",
+            "language": "all",
             "homeUrl": "https://mangaball.net"
           }
         ]
@@ -148,19 +160,25 @@
         "name": "MangaDot",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangadot",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-10/tachiyomi-en.mangadot-v1.6.3.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-en.mangadot-v1.6.4.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/mangadot/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-10/tachiyomi-en.mangadot-v1.6.3.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-en.mangadot-v1.6.4.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "3",
-        "versionName": "1.6.3",
+        "versionCode": "4",
+        "versionName": "1.6.4",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "1510817062915473461",
             "name": "MangaDot",
             "language": "en",
+            "homeUrl": "https://mangadot.net"
+          },
+          {
+            "id": "8991903341121926961",
+            "name": "MangaDot",
+            "language": "all",
             "homeUrl": "https://mangadot.net"
           }
         ]
@@ -169,19 +187,25 @@
         "name": "MangaFire",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangafire",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-10/tachiyomi-en.mangafire-v1.6.33.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-en.mangafire-v1.6.34.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/mangafire/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-10/tachiyomi-en.mangafire-v1.6.33.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-12/tachiyomi-en.mangafire-v1.6.34.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "33",
-        "versionName": "1.6.33",
+        "versionCode": "34",
+        "versionName": "1.6.34",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "6084907896154116083",
             "name": "MangaFire",
             "language": "en",
+            "homeUrl": "https://mangafire.to"
+          },
+          {
+            "id": "6881898020451513803",
+            "name": "MangaFire",
+            "language": "all",
             "homeUrl": "https://mangafire.to"
           }
         ]
