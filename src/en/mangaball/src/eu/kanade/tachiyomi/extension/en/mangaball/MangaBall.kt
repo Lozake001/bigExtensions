@@ -38,7 +38,7 @@ abstract class MangaBall : KeiSource() {
     private suspend fun search(page: Int, query: String, filters: FilterList): MangasPage {
         val url = "$apiUrl/title/search-advanced".toHttpUrl().newBuilder().apply {
             if (query.isNotBlank()) addQueryParameter("keyword", query.trim())
-            addQueryParameter("language", LANGUAGE)
+            addQueryParameter("language", lang)
             filters.forEach { if (it is UrlFilter) it.addToUrl(this) }
 
             val tags = filters.filterIsInstance<TagFilter>()
@@ -77,8 +77,8 @@ abstract class MangaBall : KeiSource() {
 
     private suspend fun fetchChapterList(titleId: String): List<SChapter> = client.post(
         "$apiUrl/chapter/chapter-listing-by-title-id",
-        ChapterListRequestDto(titleId, LANGUAGE).toJsonString().toByteArray().toRequestBody(JSON_MEDIA_TYPE),
-    ).parseAs<ChapterListResponseDto>().toSChapterList()
+        ChapterListRequestDto(titleId, lang).toJsonString().toByteArray().toRequestBody(JSON_MEDIA_TYPE),
+    ).parseAs<ChapterListResponseDto>().toSChapterList(tagLanguage = lang == "all")
 
     override suspend fun getPageList(chapter: SChapter): List<Page> = fetchChapterPages(getChapterUrl(chapter).toHttpUrl())
         ?.pages
@@ -120,7 +120,6 @@ abstract class MangaBall : KeiSource() {
 
     companion object {
         private const val PAGE_SIZE = 24
-        private const val LANGUAGE = "en"
         private const val PREVIOUS_HOST = "mangaball.com"
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
         private val TITLE_ID_REGEX = Regex("[0-9a-fA-F]{24}")

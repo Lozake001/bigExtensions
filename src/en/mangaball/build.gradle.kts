@@ -6,12 +6,17 @@ plugins {
 
 keiyoushi {
     name = "MangaBall"
-    versionCode = 4
+    versionCode = 5
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
     source {
         lang = "en"
+        baseUrl = "https://mangaball.net"
+    }
+
+    source {
+        lang = "all"
         baseUrl = "https://mangaball.net"
     }
 

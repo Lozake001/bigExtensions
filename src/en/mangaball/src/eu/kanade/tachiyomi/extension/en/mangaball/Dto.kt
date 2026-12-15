@@ -6,6 +6,8 @@ import eu.kanade.tachiyomi.source.model.SManga
 import keiyoushi.utils.tryParseDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
@@ -95,7 +97,7 @@ class NamedDto(
 class ChapterListResponseDto(
     private val data: List<ChapterDto>,
 ) {
-    fun toSChapterList() = data.map(ChapterDto::toSChapter)
+    fun toSChapterList(tagLanguage: Boolean) = data.map { it.toSChapter(tagLanguage) }
 }
 
 @Serializable
@@ -106,9 +108,13 @@ class ChapterDto(
     private val volume: Double? = null,
     @SerialName("group_name") private val groupName: String? = null,
     @SerialName("created_at") private val createdAt: String? = null,
+    private val lang: String? = null,
 ) {
-    fun toSChapter() = SChapter.create().apply {
+    fun toSChapter(tagLanguage: Boolean) = SChapter.create().apply {
         url = id
+        if (tagLanguage && lang != null) {
+            memo = buildJsonObject { put("mihon.lang", lang.toMihonLanguage()) }
+        }
         chapter_number = number?.toFloat() ?: -1f
         scanlator = groupName?.takeIf(String::isNotEmpty)
         date_upload = DATE_FORMAT.tryParseDateTime(createdAt, ZoneOffset.UTC)
@@ -180,3 +186,11 @@ private fun String?.toMangaStatus(): Int = when (this?.lowercase()) {
 private const val COVER_CDN = "https://bulbasaur.poke-black-and-white.net/covers/"
 
 private val DATE_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE_TIME
+
+private fun String.toMihonLanguage() = when (val code = lowercase()) {
+    "pt-br" -> "pt-BR"
+    "cn", "zh" -> "zh-Hans"
+    "jp" -> "ja"
+    "kr" -> "ko"
+    else -> code
+}
