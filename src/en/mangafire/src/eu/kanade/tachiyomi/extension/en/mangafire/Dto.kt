@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.extension.en.mangafire
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.jsoup.Jsoup
 import kotlin.math.floor
 
@@ -93,8 +95,11 @@ class VolumeDto(
     private val chapterCount: Int,
     val language: String,
 ) {
-    fun toSChapter(mangaUrl: String): SChapter = SChapter.create().apply {
+    fun toSChapter(mangaUrl: String, tagLanguage: Boolean): SChapter = SChapter.create().apply {
         url = "$mangaUrl/volume/$id"
+        if (tagLanguage) {
+            memo = buildJsonObject { put("mihon.lang", language.toMihonLanguage()) }
+        }
         chapter_number = number.toFloat()
         name = buildString {
             append("Vol. $number")
@@ -114,9 +119,14 @@ class ChapterDto(
     private val name: String? = null,
     private val createdAt: Long? = null,
     val type: String? = null,
+    private val language: String? = null,
 ) {
-    fun toSChapter(mangaUrl: String, langCode: String): SChapter = SChapter.create().apply {
-        url = "$mangaUrl/$id-chapter-${number.toString().removeSuffix(".0")}-$langCode"
+    fun toSChapter(mangaUrl: String, langCode: String, tagLanguage: Boolean): SChapter = SChapter.create().apply {
+        val chapterLanguage = language ?: langCode
+        url = "$mangaUrl/$id-chapter-${number.toString().removeSuffix(".0")}-$chapterLanguage"
+        if (tagLanguage) {
+            memo = buildJsonObject { put("mihon.lang", chapterLanguage.toMihonLanguage()) }
+        }
         when {
             this@ChapterDto.name.isNullOrBlank() -> number to "Ch. ${number.toString().removeSuffix(".0")}"
 
@@ -146,3 +156,9 @@ class ChapterDataDto(val pages: List<PageDto>)
 
 @Serializable
 class PageDto(val url: String)
+
+private fun String.toMihonLanguage() = when (val code = lowercase()) {
+    "pt-br" -> "pt-BR"
+    "es-la" -> "es-419"
+    else -> code
+}

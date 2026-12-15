@@ -40,6 +40,9 @@ abstract class MangaFire :
             else -> lang
         }
 
+    private val allLanguages: Boolean
+        get() = lang == "all"
+
     override fun OkHttpClient.Builder.configureClient() = apply {
         rateLimit(2)
         addInterceptor(VrfSigner().interceptor())
@@ -154,8 +157,8 @@ abstract class MangaFire :
             val url = "$baseUrl/api/titles/$hid/volumes"
             val volumes = client.get(url).parseAs<ApiResponse<VolumeDto>>().items
             if (volumes.isNotEmpty()) {
-                val items = volumes.filter { it.language == langCode }
-                    .forEach { chapters.add(it.toSChapter(manga.url)) }
+                volumes.filter { allLanguages || it.language == langCode }
+                    .forEach { chapters.add(it.toSChapter(manga.url, allLanguages)) }
             } else {
                 displayVolumes = false
             }
@@ -163,7 +166,7 @@ abstract class MangaFire :
 
         if (!displayVolumes) {
             chapters.addAll(
-                fetchAllChapters(hid).map { it.toSChapter(manga.url, langCode) },
+                fetchAllChapters(hid).map { it.toSChapter(manga.url, langCode, allLanguages) },
             )
         }
 
@@ -173,7 +176,9 @@ abstract class MangaFire :
                     it.sortedBy { chapter ->
                         val isOfficial = chapter.scanlator!!.lowercase() == "official"
                         if (preferOfficial) !isOfficial else isOfficial
-                    }.distinctBy { it.chapter_number }.sortedByDescending { it.chapter_number }
+                    }.distinctBy { chapter -> chapter.memo to chapter.chapter_number }.sortedByDescending { it.chapter_number }
+                } else if (allLanguages) {
+                    it.sortedByDescending { chapter -> chapter.chapter_number }
                 } else {
                     it
                 }
@@ -182,7 +187,7 @@ abstract class MangaFire :
 
     private suspend fun fetchAllChapters(hid: String): List<ChapterDto> = coroutineScope {
         val firstUrl = "$baseUrl/api/titles/$hid/chapters".toHttpUrl().newBuilder()
-            .addQueryParameter("language", langCode)
+            .addLanguageFilter()
             .addQueryParameter("sort", "number")
             .addQueryParameter("order", "desc")
             .addQueryParameter("page", "1")
@@ -198,7 +203,7 @@ abstract class MangaFire :
             val deferred = (2..lastPage).map { page ->
                 async {
                     val url = "$baseUrl/api/titles/$hid/chapters".toHttpUrl().newBuilder()
-                        .addQueryParameter("language", langCode)
+                        .addLanguageFilter()
                         .addQueryParameter("sort", "number")
                         .addQueryParameter("order", "desc")
                         .addQueryParameter("page", page.toString())
@@ -211,6 +216,10 @@ abstract class MangaFire :
         }
 
         allItems
+    }
+
+    private fun HttpUrl.Builder.addLanguageFilter() = apply {
+        if (!allLanguages) addQueryParameter("language", langCode)
     }
 
     override val supportRelatedMangasBySearch = true
