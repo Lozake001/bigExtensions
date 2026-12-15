@@ -6,12 +6,17 @@ plugins {
 
 keiyoushi {
     name = "OniSaga"
-    versionCode = 6
+    versionCode = 7
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
     source {
         lang = "en"
+        baseUrl = "https://onisaga.com"
+    }
+
+    source {
+        lang = "all"
         baseUrl = "https://onisaga.com"
     }
 

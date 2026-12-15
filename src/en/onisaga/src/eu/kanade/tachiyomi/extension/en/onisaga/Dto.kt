@@ -30,7 +30,7 @@ class EmptyDto
 class BrowseRequestDto(
     val sort: String,
     val medium: List<String>,
-    val languages: List<String>,
+    val languages: List<String>? = null,
     val readable: Boolean,
     val limit: Int,
     val q: String? = null,
@@ -116,6 +116,23 @@ class WorkLdDto(
 class PersonDto(val name: String)
 
 @Serializable
+class LanguageSelectDto(
+    val options: List<LanguageOptionDto>,
+)
+
+@Serializable
+class LanguageOptionDto(val value: String)
+
+@Serializable
+class UnitListDto(
+    val scope: ScopeDto,
+    val unitIds: List<String>,
+)
+
+@Serializable
+class ScopeDto(val language: String)
+
+@Serializable
 class ChapterIndexRequestDto(
     val workId: String,
     val lang: String,
@@ -136,8 +153,11 @@ class ChapterDto(
     private val selection: SelectionDto,
     private val number: String? = null,
     private val title: String? = null,
+    private val storyOrder: String? = null,
 ) {
-    fun toSChapter(slug: String): SChapter? {
+    val order get() = storyOrder?.toDoubleOrNull() ?: 0.0
+
+    fun toSChapter(slug: String, language: String?): SChapter? {
         val releaseId = selection.selectedReleaseId ?: return null
         val release = selection.candidates.firstOrNull { it.id == releaseId }
         val subtitle = title?.trim()?.takeIf {
@@ -149,6 +169,9 @@ class ChapterDto(
             name = listOfNotNull(label, subtitle).joinToString(": ")
             chapter_number = number?.toFloatOrNull() ?: -1f
             date_upload = Instant.tryParse(release?.publishedAt)
+            if (language != null) {
+                memo = buildJsonObject { put("mihon.lang", if (language == "zh") "zh-Hans" else language) }
+            }
         }
     }
 }

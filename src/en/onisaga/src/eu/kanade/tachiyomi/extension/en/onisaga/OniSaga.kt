@@ -21,6 +21,8 @@ import keiyoushi.utils.toJsonElement
 import keiyoushi.utils.toJsonRequestBody
 import keiyoushi.utils.toJsonString
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
@@ -33,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap
 abstract class OniSaga : KeiSource() {
 
     private val apiUrl get() = "$baseUrl/api/rpc"
+
+    private val allLanguages get() = lang == "all"
 
     private val cursors = ConcurrentHashMap<String, String>()
 
@@ -70,7 +74,7 @@ abstract class OniSaga : KeiSource() {
     private fun FilterList.toBrowseRequest(query: String, defaultSort: String) = BrowseRequestDto(
         sort = firstInstanceOrNull<SortFilter>()?.selected ?: defaultSort,
         medium = listOf(MEDIUM_COMIC),
-        languages = listOf(lang),
+        languages = listOf(lang).takeUnless { allLanguages },
         readable = true,
         limit = PAGE_SIZE,
         q = query.ifEmpty { null },
@@ -135,7 +139,8 @@ abstract class OniSaga : KeiSource() {
 
         val updatedManga = if (fetchDetails) document.toSManga(slug, workId) else manga
         val updatedChapters = if (fetchChapters) {
-            getChapterList(slug, workId ?: throw Exception("Could not find the title id"))
+            val languages = if (allLanguages) document.chapterLanguages() else listOf(lang)
+            getChapterList(slug, workId ?: throw Exception("Could not find the title id"), languages)
         } else {
             chapters
         }
@@ -171,20 +176,35 @@ abstract class OniSaga : KeiSource() {
         }
     }
 
-    private suspend fun getChapterList(slug: String, workId: String): List<SChapter> {
-        val chapters = mutableListOf<SChapter>()
+    private fun Document.chapterLanguages(): List<String> {
+        val selected = extractNextJs<LanguageSelectDto> {
+            it is JsonObject && it["label"] == JsonPrimitive(LANGUAGE_SELECT_LABEL) && "options" in it
+        }
+
+        return selected?.options?.map { it.value }
+            ?: listOfNotNull(extractNextJs<UnitListDto>()?.scope?.language)
+                .ifEmpty { throw Exception("Could not find the chapter languages") }
+    }
+
+    private suspend fun getChapterList(slug: String, workId: String, languages: List<String>): List<SChapter> = languages
+        .flatMap { language -> getUnits(workId, language).map { it to language } }
+        .sortedByDescending { (unit, _) -> unit.order }
+        .mapNotNull { (unit, language) -> unit.toSChapter(slug, language.takeIf { allLanguages }) }
+
+    private suspend fun getUnits(workId: String, language: String): List<ChapterDto> {
+        val units = mutableListOf<ChapterDto>()
         var cursor: String? = null
 
         do {
             val result = rpc<ChapterIndexRequestDto, ChapterIndexDto>(
                 "chapters/index",
-                ChapterIndexRequestDto(workId, lang, "desc", CHAPTER_PAGE_SIZE, cursor),
+                ChapterIndexRequestDto(workId, language, "desc", CHAPTER_PAGE_SIZE, cursor),
             )
-            chapters += result.items.mapNotNull { it.toSChapter(slug) }
+            units += result.items
             cursor = result.nextCursor
         } while (cursor != null)
 
-        return chapters
+        return units
     }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
@@ -236,6 +256,7 @@ abstract class OniSaga : KeiSource() {
         private const val SLUG_MEMO = "slug"
         private const val WORK_ID_MEMO = "workId"
         private const val MEDIUM_COMIC = "comic"
+        private const val LANGUAGE_SELECT_LABEL = "Release language"
         private const val PAGE_SIZE = 40
         private const val CHAPTER_PAGE_SIZE = 200
         private const val THEME_LIMIT = 60
