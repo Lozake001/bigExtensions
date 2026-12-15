@@ -6,13 +6,18 @@ plugins {
 
 keiyoushi {
     name = "MangaDot"
-    versionCode = 3
+    versionCode = 4
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
     source {
         baseUrl = "https://mangadot.net"
         lang = "en"
+    }
+
+    source {
+        baseUrl = "https://mangadot.net"
+        lang = "all"
     }
 
     deeplink {

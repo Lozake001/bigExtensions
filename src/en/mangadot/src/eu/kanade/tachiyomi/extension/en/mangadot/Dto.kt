@@ -7,6 +7,8 @@ import eu.kanade.tachiyomi.source.model.SManga
 import keiyoushi.utils.parseAs
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.time.Instant
 
 @Serializable
@@ -127,8 +129,12 @@ class ChapterDto(
     @SerialName("date_added") private val dateAdded: String? = null,
     @SerialName("uploaded_at") private val uploadedAt: String? = null,
     private val date: String? = null,
+    private val language: String? = null,
 ) {
-    fun toSChapter() = SChapter.create().apply {
+    fun toSChapter(tagLanguage: Boolean) = SChapter.create().apply {
+        if (tagLanguage && language != null) {
+            memo = buildJsonObject { put("mihon.lang", language.toMihonLanguage()) }
+        }
         url = buildString {
             append(id)
             if (actualSource == "user") append("?source=user")
@@ -152,11 +158,19 @@ class ChapterDto(
     val chapterId get() = id
 }
 
-fun List<ChapterDto>.toSChapterList(): List<SChapter> = sortedWith(
+private fun String.toMihonLanguage() = when (val code = lowercase()) {
+    "pt-br" -> "pt-BR"
+    "es-la" -> "es-419"
+    "zh" -> "zh-Hans"
+    "zh-hk" -> "zh-Hant"
+    else -> code
+}
+
+fun List<ChapterDto>.toSChapterList(tagLanguage: Boolean): List<SChapter> = sortedWith(
     compareByDescending<ChapterDto>(ChapterDto::sortNumber)
         .thenByDescending(ChapterDto::sortDate)
         .thenByDescending(ChapterDto::chapterId),
-).map(ChapterDto::toSChapter)
+).map { it.toSChapter(tagLanguage) }
 
 @Serializable
 class ChapterImagesDto(

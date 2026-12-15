@@ -91,9 +91,11 @@ abstract class MangaDot : KeiSource() {
         }
         val chapterList = if (fetchChapters) {
             async {
-                client.get("$apiUrl/manga/$mangaId/chapters/list?lang=en")
+                val allLanguages = lang == "all"
+                val languageQuery = if (allLanguages) "" else "?lang=$lang"
+                client.get("$apiUrl/manga/$mangaId/chapters/list$languageQuery")
                     .parseAs<List<ChapterDto>>()
-                    .toSChapterList()
+                    .toSChapterList(tagLanguage = allLanguages)
             }
         } else {
             null
