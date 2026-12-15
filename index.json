@@ -214,19 +214,25 @@
         "name": "OniSaga",
         "packageName": "eu.kanade.tachiyomi.extension.en.onisaga",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-11/tachiyomi-en.onisaga-v1.6.6.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-13/tachiyomi-en.onisaga-v1.6.7.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/en/onisaga/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-11/tachiyomi-en.onisaga-v1.6.6.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-13/tachiyomi-en.onisaga-v1.6.7.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "6",
-        "versionName": "1.6.6",
+        "versionCode": "7",
+        "versionName": "1.6.7",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "2644848669022862951",
             "name": "OniSaga",
             "language": "en",
+            "homeUrl": "https://onisaga.com"
+          },
+          {
+            "id": "8616495687402045560",
+            "name": "OniSaga",
+            "language": "all",
             "homeUrl": "https://onisaga.com"
           }
         ]
