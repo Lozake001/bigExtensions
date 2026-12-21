@@ -68,6 +68,33 @@
         ]
       },
       {
+        "name": "YuukoMangas",
+        "packageName": "eu.kanade.tachiyomi.extension.all.yuukomangas",
+        "resources": {
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-15/tachiyomi-all.yuukomangas-v1.6.1.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/all/yuukomangas/res/mipmap-xhdpi/ic_launcher.png",
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-15/tachiyomi-all.yuukomangas-v1.6.1.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "1",
+        "versionName": "1.6.1",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "4944794034447110343",
+            "name": "YuukoMangas",
+            "language": "pt-BR",
+            "homeUrl": "https://yuukomangas.com"
+          },
+          {
+            "id": "1022162353465368885",
+            "name": "YuukoMangas",
+            "language": "en",
+            "homeUrl": "https://yuukomangas.com"
+          }
+        ]
+      },
+      {
         "name": "Asura Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.asurascans",
         "resources": {
