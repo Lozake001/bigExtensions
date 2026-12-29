@@ -97,7 +97,7 @@ abstract class AuraToons : KeiSource() {
 
     private suspend fun getCatalogBundle(): String {
         val document = client.get("$baseUrl/biblioteca").asJsoup()
-        val bundleUrl = document.selectFirst("script[src*=/app/biblioteca/page-]")
+        val bundleUrl = document.selectFirst("script[src*=/biblioteca/page-]")
             ?.absUrl("src")
             ?.takeIf(String::isNotEmpty)
             ?: throw IOException("Bundle da biblioteca não encontrado")
@@ -126,7 +126,7 @@ abstract class AuraToons : KeiSource() {
     private fun String.decodeJsString(): String = "\"${replace(JS_HEX_ESCAPE_REGEX) { "\\u00${it.groupValues[1]}" }}\"".parseAs()
 
     companion object {
-        private val OPTION_LIST_REGEX = Regex("""\[(?:\{label:"(?:\\.|[^"\\])*",value:"(?:\\.|[^"\\])*"\},?)+\]""")
+        private val OPTION_LIST_REGEX = Regex("""\[(?:\{label:"(?:[^"\\]|\\.)*+",value:"(?:[^"\\]|\\.)*+"\},?)++\]""")
         private val OPTION_REGEX = Regex("""\{label:"((?:\\.|[^"\\])*)",value:"((?:\\.|[^"\\])*)"\}""")
         private val JS_HEX_ESCAPE_REGEX = Regex("""\\x([0-9a-fA-F]{2})""")
     }

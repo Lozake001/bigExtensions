@@ -6,7 +6,7 @@ plugins {
 
 keiyoushi {
     name = "Aura Toons"
-    versionCode = 4
+    versionCode = 5
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
