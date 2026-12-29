@@ -25,20 +25,17 @@ private val SORT_OPTIONS = listOf(
     SortOption("Lançamentos antigos", "release", "asc"),
 )
 
-class GenreFilter(private val genres: List<GenreDto>) :
-    Filter.Select<String>("Gênero", (listOf("Todos") + genres.map { it.name }).toTypedArray()),
+class CategoryTriState(name: String, val slug: String) : Filter.TriState(name)
+
+class CategoryFilter(categories: List<CategoryDto>) :
+    Filter.Group<CategoryTriState>("Categorias", categories.map { CategoryTriState(it.name, it.slug) }),
     UrlFilter {
     override fun addToUrl(builder: HttpUrl.Builder) {
-        genres.getOrNull(state - 1)?.let { builder.addQueryParameter("genre", it.slug) }
-    }
-}
-
-class TagCheckBox(name: String) : Filter.CheckBox(name)
-
-class TagFilter(tags: List<TagDto>) :
-    Filter.Group<TagCheckBox>("Tags", tags.map { TagCheckBox(it.name) }),
-    UrlFilter {
-    override fun addToUrl(builder: HttpUrl.Builder) {
-        state.filter { it.state }.forEach { builder.addQueryParameter("tag", it.name) }
+        state.forEach {
+            when {
+                it.isIncluded() -> builder.addQueryParameter("categories", it.slug)
+                it.isExcluded() -> builder.addQueryParameter("excluded_categories", it.slug)
+            }
+        }
     }
 }

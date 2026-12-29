@@ -1,11 +1,11 @@
 package eu.kanade.tachiyomi.extension.pt.acervoeremita
 
 import eu.kanade.tachiyomi.source.model.SManga
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 class ExploreDto(
+    val categories: List<CategoryDto>,
     val works: List<WorkDto>,
     val pagination: PaginationDto,
 )
@@ -20,7 +20,7 @@ class WorkDto(
     private val title: String,
     private val slug: String,
     private val coverUrl: String? = null,
-    val genreName: String? = null,
+    val categoryNames: List<String> = emptyList(),
 ) {
     fun toSManga() = SManga.create().apply {
         url = slug
@@ -52,15 +52,8 @@ class ChapterDto(
 
 @Serializable
 class ReaderDto(
-    val work: ReaderWorkDto,
     val chapter: ReaderChapterDto,
     val pages: List<PageDto>,
-)
-
-@Serializable
-class ReaderWorkDto(
-    val workId: Long,
-    val name: String,
 )
 
 @Serializable
@@ -71,35 +64,11 @@ class ReaderChapterDto(
 @Serializable
 class PageDto(
     val pageNumber: Int,
-    val imageSrc: String,
-    val imagePathReader: String,
     val imageUrl: String,
 )
 
 @Serializable
-data class FilterDataDto(
-    val genres: List<GenreDto>,
-    val tags: List<TagDto>,
-)
-
-@Serializable
-class GenreDto(
+class CategoryDto(
     val name: String,
     val slug: String,
-)
-
-@Serializable
-class TagDto(
-    val name: String,
-)
-
-@Serializable
-class OriginSearchDto(
-    @SerialName("obras") val works: List<OriginWorkDto> = emptyList(),
-)
-
-@Serializable
-class OriginWorkDto(
-    @SerialName("obr_id") val id: Long,
-    @SerialName("obr_nome") val name: String,
 )
