@@ -17,16 +17,26 @@ import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
+import java.io.IOException
 
 @Source
 abstract class MangaStop : KeiSource() {
 
     private val apiUrl get() = "$baseUrl/wp-json/mangastop/v1"
 
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(3) { it.encodedPath.startsWith("/wp-json/") }
+    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(1) { it.encodedPath.startsWith("/wp-json/") }
+        .addInterceptor { chain ->
+            val response = chain.proceed(chain.request())
+            if (response.code == 403 && chain.request().url.encodedPath.startsWith("/wp-json/")) {
+                response.close()
+                throw IOException("O MangásTop recusou a consulta e está pedindo verificação anti-robô. Espere um pouco e tente de novo.")
+            }
+            response
+        }
 
     override fun Headers.Builder.configureHeaders(): Headers.Builder = this
         .add("Accept", "application/json")
+        .removeAll("Origin")
 
     override suspend fun getPopularManga(page: Int): MangasPage = paginated("$apiUrl/mais-populares", page)
 
