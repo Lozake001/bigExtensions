@@ -6,12 +6,12 @@ plugins {
 
 keiyoushi {
     name = "AstraToons"
-    versionCode = 3
+    versionCode = 4
     contentWarning = ContentWarning.MIXED
     libVersion = "1.6"
 
     source {
         lang = "pt-BR"
-        baseUrl = "https://new.astratoons.com"
+        baseUrl = "https://astratoons.com"
     }
 }

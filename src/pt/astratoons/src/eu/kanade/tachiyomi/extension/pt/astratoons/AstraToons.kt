@@ -12,68 +12,64 @@ import keiyoushi.network.get
 import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.utils.parseAs
-import kotlinx.serialization.Serializable
-import okhttp3.Headers
+import keiyoushi.utils.toJsonElement
+import keiyoushi.utils.tryParseDate
+import kotlinx.serialization.json.JsonElement
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
-import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import java.io.IOException
+import java.time.format.DateTimeFormatter
 
 @Source
 abstract class AstraToons : KeiSource() {
 
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(3) { it.host == baseUrl.toHttpUrl().host }
+    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(3) {
+        it.host == baseUrl.toHttpUrl().host && !it.encodedPath.startsWith("/manga/cdn/")
+    }
 
-    override fun Headers.Builder.configureHeaders(): Headers.Builder = this
-        .add("Accept", "text/html,application/xhtml+xml,*/*")
+    override suspend fun getPopularManga(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter("vistas")))
 
-    override suspend fun getPopularManga(page: Int): MangasPage = browse(page)
+    override suspend fun getLatestUpdates(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter("atualizadas")))
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, sort = "latest")
-
-    override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage = browse(page, query = query)
-
-    private suspend fun browse(page: Int, query: String? = null, sort: String? = null): MangasPage {
-        val url = "$baseUrl/comics".toHttpUrl().newBuilder()
+    override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
+        val url = "$baseUrl/manga/todos/".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
             .apply {
-                query?.takeIf(String::isNotBlank)?.let { addQueryParameter("search", it) }
-                sort?.let { addQueryParameter("sort", it) }
+                query.trim().takeIf(String::isNotEmpty)?.let { addQueryParameter("q", it) }
+                filters.filterIsInstance<UrlFilter>().forEach { it.addToUrl(this) }
             }
             .build()
-
         val document = client.get(url).asJsoup()
 
-        val entries = document.select("a[href*=/comics/]")
-            .mapNotNull(::toSMangaOrNull)
-            .distinctBy(SManga::url)
-
-        return MangasPage(entries, document.selectFirst("a[rel=next]") != null)
+        return MangasPage(document.select("article:has(> h2 a)").map(::toSManga), document.hasNextPage())
     }
 
-    private fun toSMangaOrNull(element: Element): SManga? {
-        val href = element.absUrl("href").toHttpUrl()
-        if (href.pathSegments.size != 2 || href.pathSegments[0] != "comics") return null
-        val title = element.selectFirst("h2, h3")?.text()?.takeIf(String::isNotBlank) ?: return null
-
-        return SManga.create().apply {
-            url = "/comics/${href.pathSegments[1]}"
-            this.title = title
-            thumbnail_url = element.selectFirst("img[src*=/storage/covers/]")?.absUrl("src")
-        }
+    private fun toSManga(element: Element) = SManga.create().apply {
+        val link = element.selectFirst("h2 a")!!
+        url = "/comics/${link.absUrl("href").toHttpUrl().slug()}"
+        title = link.text()
+        thumbnail_url = element.selectFirst("img")?.absUrl("src")
     }
+
+    private fun Document.hasNextPage() = selectFirst("nav[aria-label=Paginação] a[aria-label=Próxima]") != null
+
+    private fun HttpUrl.slug(): String? {
+        val segments = pathSegments.filter(String::isNotEmpty)
+
+        return if (segments.firstOrNull() in SLUG_PREFIXES) segments.getOrNull(1) else segments.singleOrNull()
+    }
+
+    private val SManga.slug get() = url.substringAfterLast('/')
 
     override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
-        if (url.pathSegments.firstOrNull() != "comics") return null
-        val slug = url.pathSegments.getOrNull(1)?.takeIf(String::isNotBlank) ?: return null
-        val manga = SManga.create().apply { this.url = "/comics/$slug" }
+        if (url.host.removePrefix("new.") != baseUrl.toHttpUrl().host) return null
+        val slug = url.slug() ?: return null
+        val document = client.get("$baseUrl/$slug/").asJsoup()
+        if (document.selectFirst("#capitulos") == null) return null
 
-        return fetchMangaUpdate(manga, emptyList(), fetchDetails = true, fetchChapters = false)
-            .manga
-            .apply { initialized = true }
+        return document.toSManga("/comics/$slug").apply { initialized = true }
     }
 
     override suspend fun fetchMangaUpdate(
@@ -82,88 +78,81 @@ abstract class AstraToons : KeiSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        val document = client.get(baseUrl + manga.url).asJsoup()
+        val document = client.get(getMangaUrl(manga)).asJsoup()
 
         return SMangaUpdate(
-            manga = document.toSManga(manga.url),
-            chapters = fetchChapterList(document, manga.url),
+            manga = if (fetchDetails) document.toSManga(manga.url) else manga,
+            chapters = if (fetchChapters) fetchChapters(manga, document) else chapters,
         )
     }
 
     private fun Document.toSManga(mangaUrl: String) = SManga.create().apply {
         url = mangaUrl
-        title = selectFirst("h1")?.text()?.takeIf(String::isNotBlank)
-            ?: metaContent("og:title").substringBeforeLast(" - AstraToons")
-        thumbnail_url = metaContent("og:image").takeIf(String::isNotBlank)
-        description = metaContent("og:description").takeIf(String::isNotBlank)
+        title = selectFirst("h1")!!.text()
+        thumbnail_url = selectFirst("img[alt$=Capa]")?.absUrl("src")
+        description = select("[data-sinopse-texto] p").joinToString("\n\n", transform = Element::text)
+        genre = select("h1 ~ div a[href*='genero=']").joinToString(transform = Element::text)
+        val labels = select("div:has(+ h1) span.etiqueta").map { it.text().lowercase() }
+        status = when {
+            "em andamento" in labels || "em dia" in labels -> SManga.ONGOING
+            "completo" in labels -> SManga.COMPLETED
+            "hiato" in labels -> SManga.ON_HIATUS
+            "cancelado" in labels -> SManga.CANCELLED
+            else -> SManga.UNKNOWN
+        }
     }
 
-    private fun Document.metaContent(property: String): String = selectFirst("meta[property=$property]")?.attr("content").orEmpty()
-
-    private suspend fun fetchChapterList(document: Document, mangaUrl: String): List<SChapter> {
-        val comicId = COMIC_ID_REGEX.find(document.html())?.groupValues?.get(1)
-            ?: throw IOException("Não achei o identificador da obra")
-
-        val chapters = mutableListOf<SChapter>()
+    private suspend fun fetchChapters(manga: SManga, firstPage: Document): List<SChapter> {
+        val chapters = firstPage.toSChapters(manga.url).toMutableList()
+        var document = firstPage
         var page = 1
-
-        while (page <= MAX_CHAPTER_PAGES) {
-            val url = "$baseUrl/api/comics/$comicId/chapters".toHttpUrl().newBuilder()
-                .addQueryParameter("page", page.toString())
-                .build()
-            val fragment = client.get(url, ajaxHeaders).parseAs<ChapterFragmentDto>()
-
-            val parsed = Jsoup.parseBodyFragment(fragment.html, baseUrl)
-                .select("a[href*=/capitulo/]")
-                .mapNotNull { it.toSChapterOrNull(mangaUrl) }
-
-            if (parsed.isEmpty()) break
-            chapters += parsed
-            if (!fragment.hasMore) break
+        while (document.hasNextPage()) {
             page++
+            document = client.get("${getMangaUrl(manga)}?page=$page").asJsoup()
+            chapters += document.toSChapters(manga.url)
         }
 
-        return chapters.distinctBy(SChapter::url).sortedByDescending(SChapter::chapter_number)
+        return chapters
     }
 
-    private fun Element.toSChapterOrNull(mangaUrl: String): SChapter? {
-        val href = absUrl("href").toHttpUrl()
-        val number = href.pathSegments.lastOrNull()?.toFloatOrNull() ?: return null
-
-        return SChapter.create().apply {
-            url = "$mangaUrl/capitulo/${href.pathSegments.last()}"
-            name = selectFirst("span.truncate")?.text()?.takeIf(String::isNotBlank)
-                ?: "Capítulo ${number.toString().removeSuffix(".0")}"
-            chapter_number = number
+    private fun Document.toSChapters(mangaUrl: String): List<SChapter> = select("a[data-link-cap]").map { element ->
+        SChapter.create().apply {
+            val number = element.absUrl("href").toHttpUrl().pathSegments[3]
+            url = "$mangaUrl/capitulo/$number"
+            name = element.selectFirst("p.font-semibold span.truncate")!!.text()
+            chapter_number = number.toFloatOrNull() ?: -1f
+            date_upload = DATE_FORMAT.tryParseDate(element.selectFirst("span:has(i.fa-clock)")?.text())
         }
     }
 
-    override suspend fun getPageList(chapter: SChapter): List<Page> = client.get(baseUrl + chapter.url)
+    override suspend fun getPageList(chapter: SChapter): List<Page> = client.get(getChapterUrl(chapter))
         .asJsoup()
-        .select("#reader-container canvas[data-src], #reader-container img[src]")
-        .map { if (it.hasAttr("data-src")) it.absUrl("data-src") else it.absUrl("src") }
-        .filter { "/storage/chapters/" in it }
-        .mapIndexed { index, url -> Page(index, imageUrl = url) }
+        .select("#leitor [data-paginas] img")
+        .mapIndexed { index, element -> Page(index, imageUrl = element.absUrl("src")) }
 
-    private val ajaxHeaders by lazy {
-        headersBuilder()
-            .set("Accept", "application/json")
-            .set("X-Requested-With", "XMLHttpRequest")
-            .build()
-    }
+    override val supportsFilterFetching: Boolean get() = true
 
-    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override suspend fun fetchFilterData(): JsonElement = client.get("$baseUrl/manga/todos/")
+        .asJsoup()
+        .select("label:has(input[name=genero])")
+        .map { GenreDto(it.text(), it.selectFirst("input")!!.attr("value")) }
+        .toJsonElement()
 
-    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+    override fun getFilterList(data: JsonElement?): FilterList = FilterList(
+        listOfNotNull(
+            SortFilter(),
+            TypeFilter(),
+            StatusFilter(),
+            data?.parseAs<List<GenreDto>>()?.let(::GenreFilter),
+        ),
+    )
+
+    override fun getMangaUrl(manga: SManga): String = "$baseUrl/${manga.slug}/"
+
+    override fun getChapterUrl(chapter: SChapter): String = "$baseUrl/manga/${chapter.url.removePrefix("/comics/")}/"
 
     companion object {
-        private const val MAX_CHAPTER_PAGES = 100
-        private val COMIC_ID_REGEX = Regex("""favorites/toggle/(\d+)""")
+        private val SLUG_PREFIXES = listOf("manga", "comics")
+        private val DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     }
 }
-
-@Serializable
-class ChapterFragmentDto(
-    val html: String = "",
-    val hasMore: Boolean = false,
-)
