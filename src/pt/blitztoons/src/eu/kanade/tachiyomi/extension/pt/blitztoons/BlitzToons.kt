@@ -25,7 +25,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -149,7 +148,7 @@ abstract class BlitzToons : KeiSource() {
                 interceptRequest { request ->
                     val path = request.url.path.orEmpty()
                     val isAllowed = request.url.host == siteHost && (path.startsWith("/api/") || path.startsWith("/static/js/reader"))
-                    if (isAllowed) null else WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+                    if (isAllowed) null else WebResourceResponse("image/svg+xml", "utf-8", BLANK_IMAGE.byteInputStream())
                 }
                 poll(200.milliseconds) {
                     evaluateJs(PAGE_IMAGES_SCRIPT) { result ->
@@ -192,6 +191,7 @@ abstract class BlitzToons : KeiSource() {
     companion object {
         private val MANGA_PATH_SEGMENTS = listOf("obra", "ler")
         private val JS_DATE_FORMAT = DateTimeFormatter.ofPattern("EEE MMM dd yyyy HH:mm:ss 'GMT'xx", Locale.ENGLISH)
+        private const val BLANK_IMAGE = "<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>"
         private const val PAGE_IMAGES_SCRIPT = "document.querySelector('.pg-aviso') ? 'error' : Array.from(document.querySelectorAll('img.page'), (img) => img.src)"
         private const val READER_FAILED = "O leitor do site não carregou as páginas. Tente de novo."
     }
