@@ -53,14 +53,20 @@ jobs:
           fi
 
           tasks=""
+          removed=""
           for module in $modules; do
             module="${module%/}"
-            [ -f "$module/build.gradle.kts" ] || continue
+            if [ ! -f "$module/build.gradle.kts" ]; then
+              removed="$removed $module"
+              continue
+            fi
             tasks="$tasks :$(echo "$module" | tr / :):assembleRelease"
           done
 
           echo "tasks=${tasks# }" >> "$GITHUB_OUTPUT"
+          echo "removed=${removed# }" >> "$GITHUB_OUTPUT"
           echo "Tasks: ${tasks:- none}"
+          echo "Removed: ${removed:- none}"
 
       - name: Set up Java
         if: steps.modules.outputs.tasks != ''
@@ -136,7 +142,7 @@ jobs:
             --notes "Commit $GITHUB_SHA"
 
       - name: Checkout repo branch
-        if: steps.modules.outputs.tasks != ''
+        if: steps.modules.outputs.tasks != '' || steps.modules.outputs.removed != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: repo
@@ -144,7 +150,7 @@ jobs:
           persist-credentials: true
 
       - name: Publish index
-        if: steps.modules.outputs.tasks != ''
+        if: steps.modules.outputs.tasks != '' || steps.modules.outputs.removed != ''
         env:
           SIGNING_KEY_FINGERPRINT: ${{ secrets.SIGNING_KEY_FINGERPRINT }}
         run: |
