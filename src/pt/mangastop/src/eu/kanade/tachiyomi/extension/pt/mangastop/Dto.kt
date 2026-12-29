@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.source.model.SManga
 import keiyoushi.utils.tryParseDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -134,6 +135,24 @@ class PagesDto(
 @Serializable
 class ImageDto(
     val url: String,
+)
+
+@Serializable
+class AntiScrapeChallengeDto(
+    val id: String = "",
+    val code: String = "",
+)
+
+@Serializable
+class AntiScrapeSolveRequest(
+    val id: String,
+    val answer: JsonElement,
+)
+
+@Serializable
+class AntiScrapeSolveDto(
+    val ok: Boolean = false,
+    val sk: String? = null,
 )
 
 private val HTML_TAG_REGEX = Regex("<[^>]+>")
