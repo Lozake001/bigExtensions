@@ -11,18 +11,26 @@ import keiyoushi.network.get
 import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.utils.firstInstanceOrNull
+import keiyoushi.utils.getLocalStorage
 import keiyoushi.utils.parseAs
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import java.io.IOException
 
 @Source
 abstract class MangoToons : KeiSource() {
 
     private val apiUrl = "https://api.mangotoons.com/api/v1"
+
+    private val tokenMutex = Mutex()
+
+    private var token: String? = null
 
     override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(3) { it.encodedPath.startsWith("/api/") }
 
@@ -58,7 +66,7 @@ abstract class MangoToons : KeiSource() {
             }
             .build()
 
-        val result = client.get(url).parseAs<ListDto>()
+        val result = authorizedGet(url).parseAs<ListDto>()
 
         return MangasPage(result.mangas, result.hasNextPage)
     }
@@ -79,7 +87,7 @@ abstract class MangoToons : KeiSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        val work = client.get("$apiUrl/obras/${manga.workId}").parseAs<WorkDto>()
+        val work = authorizedGet("$apiUrl/obras/${manga.workId}".toHttpUrl()).parseAs<WorkDto>()
 
         return SMangaUpdate(manga = work.toSManga(), chapters = work.chapterList)
     }
@@ -97,12 +105,7 @@ abstract class MangoToons : KeiSource() {
             .addPathSegment("manifest")
             .build()
 
-        val response = client.get(url, ensureSuccess = false)
-        if (response.code == 404) {
-            response.close()
-            throw IOException("Capítulo não encontrado. Atualize a lista de capítulos da obra.")
-        }
-        val manifest = response.parseAs<ManifestDto>()
+        val manifest = authorizedGet(url, notFoundMessage = "Capítulo não encontrado. Atualize a lista de capítulos da obra.").parseAs<ManifestDto>()
         val pages = manifest.toPageList()
 
         if (pages.isEmpty() && manifest.isVip) {
@@ -117,4 +120,38 @@ abstract class MangoToons : KeiSource() {
         FormatFilter(),
         StatusFilter(),
     )
+
+    private suspend fun authorizedGet(url: HttpUrl, notFoundMessage: String? = null): Response {
+        val used = token
+        var response = client.get(url, authHeaders(used), ensureSuccess = false)
+        if (response.code == 401) {
+            response.close()
+            response = client.get(url, authHeaders(refreshToken(used)), ensureSuccess = false)
+        }
+        if (response.isSuccessful) return response
+
+        val code = response.code
+        response.close()
+        throw IOException(
+            when {
+                code == 401 -> LOGIN_MESSAGE
+                code == 404 && notFoundMessage != null -> notFoundMessage
+                else -> "HTTP error $code"
+            },
+        )
+    }
+
+    private suspend fun refreshToken(used: String?): String? = tokenMutex.withLock {
+        if (token == used) token = getLocalStorage(baseUrl, TOKEN_KEY)?.takeIf(String::isNotBlank)
+        token
+    }
+
+    private fun authHeaders(token: String?): Headers = headers.newBuilder()
+        .apply { token?.let { set("Authorization", "Bearer $it") } }
+        .build()
+
+    companion object {
+        private const val TOKEN_KEY = "mangotoons_jwt_token"
+        private const val LOGIN_MESSAGE = "A MangoToons agora exige conta, que é gratuita. Abra a fonte na WebView, faça login e tente de novo."
+    }
 }
