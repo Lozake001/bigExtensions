@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.extension.pt.mangaonline
 
-import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -12,8 +11,6 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.get
 import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
-import keiyoushi.utils.firstInstanceOrNull
-import kotlinx.serialization.json.JsonElement
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -26,47 +23,34 @@ abstract class MangaOnline : KeiSource() {
 
     override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(2) { it.host == baseUrl.toHttpUrl().host }
 
-    override suspend fun getPopularManga(page: Int): MangasPage = fetchCatalog(page, "popular")
+    override val supportsLatest = false
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage {
-        val mangas = client.get(baseUrl).asJsoup()
-            .select("section.home-latest article.home-manga-card")
-            .map(::toSManga)
+    override suspend fun getPopularManga(page: Int): MangasPage = fetchMangas("$baseUrl/$MANGA_PATH/${page.toPath()}".toHttpUrl())
 
-        return MangasPage(mangas, false)
-    }
+    override suspend fun getLatestUpdates(page: Int): MangasPage = throw UnsupportedOperationException()
 
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
-        if (query.isBlank()) return fetchCatalog(page, filters.firstInstanceOrNull<SortFilter>()?.value ?: "popular")
+        if (query.isBlank()) return getPopularManga(page)
 
-        val searchUrl = "$baseUrl/page/$page/".toHttpUrl().newBuilder()
-            .addQueryParameter("s", query.trim())
-            .build()
-        val document = client.get(searchUrl).asJsoup()
-        val mangas = document.select(".manga-results div.manga-card").map { card ->
-            SManga.create().apply {
-                url = card.selectFirst("a.manga-card-link")!!.absUrl("href").toHttpUrl().pathSegments[1]
-                title = card.selectFirst("h3.manga-card-title")!!.text()
-                thumbnail_url = card.selectFirst("img.manga-cover-img")?.coverUrl()
-            }
-        }
-
-        return MangasPage(mangas, document.selectFirst("a.next.page-numbers") != null)
+        return fetchMangas(
+            "$baseUrl/${page.toPath()}".toHttpUrl().newBuilder()
+                .addQueryParameter("s", query.trim())
+                .build(),
+        )
     }
 
-    private suspend fun fetchCatalog(page: Int, order: String): MangasPage {
-        val url = "$baseUrl/$MANGA_PATH/page/$page/".toHttpUrl().newBuilder()
-            .addQueryParameter("ordem", order)
-            .build()
-        val document = client.get(url).asJsoup()
-        val mangas = document.select(".manga-archive-grid article.home-manga-card").map(::toSManga)
+    private fun Int.toPath() = if (this > 1) "page/$this/" else ""
 
-        return MangasPage(mangas, document.selectFirst("a.next.page-numbers") != null)
+    private suspend fun fetchMangas(url: HttpUrl): MangasPage {
+        val document = client.get(url).asJsoup()
+        val mangas = document.select(".manga-card-modern, .manga-card").map(::toSManga)
+
+        return MangasPage(mangas, mangas.isNotEmpty() && document.selectFirst("a.next.page-numbers") != null)
     }
 
     private fun toSManga(element: Element) = SManga.create().apply {
-        url = element.selectFirst("a.home-manga-cover")!!.absUrl("href").toHttpUrl().pathSegments[1]
-        title = element.selectFirst("h3 > a")!!.text()
+        url = element.selectFirst("a")!!.absUrl("href").toHttpUrl().pathSegments[1]
+        title = element.selectFirst("h3")!!.text()
         thumbnail_url = element.selectFirst("img")?.coverUrl()
     }
 
@@ -96,7 +80,7 @@ abstract class MangaOnline : KeiSource() {
         title = selectFirst("h1.manga-title")!!.ownText().trim()
         thumbnail_url = selectFirst(".manga-cover img.manga-cover-image")?.coverUrl()
         description = selectFirst(".manga-synopsis .synopsis-content")?.wholeText()?.trim()
-        genre = select(".manga-tags a").joinToString(transform = Element::text)
+        genre = select(".manga-tag").map(Element::text).filterNot { it.all(Char::isDigit) }.joinToString()
         status = parseStatus(selectFirst(".manga-meta-item .meta-value")?.text())
     }
 
@@ -142,20 +126,13 @@ abstract class MangaOnline : KeiSource() {
         .select(".chapter-images img.chapter-image")
         .mapIndexed { index, element -> Page(index, imageUrl = element.absUrl("src")) }
 
-    override fun getFilterList(data: JsonElement?): FilterList = FilterList(SortFilter())
-
     override fun getMangaUrl(manga: SManga): String = "$baseUrl/$MANGA_PATH/${manga.url}/"
 
     override fun getChapterUrl(chapter: SChapter): String = "$baseUrl/$CHAPTER_PATH/${chapter.url}/"
 
-    private class SortFilter : Filter.Select<String>("Ordenar por", SORT_OPTIONS.map { it.first }.toTypedArray()) {
-        val value get() = SORT_OPTIONS[state].second
-    }
-
     companion object {
         private const val MANGA_PATH = "manga"
         private const val CHAPTER_PATH = "capitulo"
-        private val SORT_OPTIONS = listOf("Populares" to "popular", "Atualizados" to "recentes")
         private val CHAPTER_NUMBER = Regex("""\d+(?:[.,]\d+)?""")
         private val RELATIVE_DATE = Regex("""(\d+|uma?)\s+(segundo|minuto|min|hora|dia|semana|mês|mes|meses|ano)""")
     }
