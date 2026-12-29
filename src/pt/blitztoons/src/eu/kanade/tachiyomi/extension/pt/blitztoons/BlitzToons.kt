@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.extension.pt.blitztoons
 
-import android.util.Base64
+import android.webkit.WebResourceResponse
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -12,22 +12,24 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.get
 import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
+import keiyoushi.utils.WebViewTimeoutException
 import keiyoushi.utils.parseAs
+import keiyoushi.utils.runWebView
 import keiyoushi.utils.toJsonElement
 import keiyoushi.utils.tryParse
 import keiyoushi.utils.tryParseZonedDateTime
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import okhttp3.CacheControl
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 @Source
@@ -131,39 +133,39 @@ abstract class BlitzToons : KeiSource() {
         ?: JS_DATE_FORMAT.tryParseZonedDateTime(date?.substringBefore(" ("))
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
-        val document = client.get(getChapterUrl(chapter)).asJsoup()
-        val block = document.selectFirst("[data-block][data-pt]")
-            ?: return document.select("div.pages img.page").mapIndexed { index, element -> Page(index, imageUrl = element.absUrl("src")) }
-        val token = block.attr("data-pt")
-        val slug = document.selectFirst("[data-reader]")?.attr("data-slug")?.takeIf(String::isNotEmpty)
-            ?: chapter.url.substringBefore('/')
-        val url = "$baseUrl/api/paginas".toHttpUrl().newBuilder()
-            .addPathSegment(slug)
-            .addPathSegment(block.attr("data-num"))
-            .addQueryParameter("t", token)
-            .build()
-        val pageHeaders = headersBuilder()
-            .set("Accept", "application/json")
-            .set("X-BT-P", signPageToken(token, fetchPageKey(document)))
-            .build()
+        val document = client.get(getChapterUrl(chapter), cacheControl = CacheControl.FORCE_NETWORK).asJsoup()
+        val images = document.select("img.page").map { it.attr("src") }
+        val urls = if (images.any { it.startsWith("data:") }) readerImages(document, images.size) else images
 
-        return client.get(url, pageHeaders).parseAs<PagesDto>().pages
-            .mapIndexed { index, image -> Page(index, imageUrl = image) }
+        return urls.mapIndexed { index, url -> Page(index, imageUrl = url) }
     }
 
-    private suspend fun fetchPageKey(document: Document): String {
-        val script = document.selectFirst("script[src*=/js/reader.js]")
-            ?.absUrl("src")
-            ?.takeIf(String::isNotEmpty)
-            ?: return PAGE_KEY
+    private suspend fun readerImages(document: Document, count: Int): List<String> {
+        val siteHost = baseUrl.toHttpUrl().host
 
-        return client.get(script, ensureSuccess = false).use { PAGE_KEY_REGEX.find(it.body.string())?.groupValues?.get(2) } ?: PAGE_KEY
-    }
-
-    private fun signPageToken(token: String, key: String): String {
-        val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(key.toByteArray(), "HmacSHA256")) }
-
-        return Base64.encodeToString(mac.doFinal("p|$token".toByteArray()), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        return try {
+            runWebView {
+                userAgent = headers["User-Agent"].orEmpty()
+                interceptRequest { request ->
+                    val path = request.url.path.orEmpty()
+                    val isAllowed = request.url.host == siteHost && (path.startsWith("/api/") || path.startsWith("/static/js/reader"))
+                    if (isAllowed) null else WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+                }
+                poll(200.milliseconds) {
+                    evaluateJs(PAGE_IMAGES_SCRIPT) { result ->
+                        if (result == "\"error\"") {
+                            reject(IOException(READER_FAILED))
+                        } else {
+                            val urls = result.parseAs<List<String>?>().orEmpty()
+                            if (urls.size == count && urls.none { it.startsWith("data:") }) resolve(urls)
+                        }
+                    }
+                }
+                loadData(document.location(), document.outerHtml())
+            }
+        } catch (e: WebViewTimeoutException) {
+            throw IOException(READER_FAILED, e)
+        }
     }
 
     override val supportsFilterFetching: Boolean get() = true
@@ -190,12 +192,7 @@ abstract class BlitzToons : KeiSource() {
     companion object {
         private val MANGA_PATH_SEGMENTS = listOf("obra", "ler")
         private val JS_DATE_FORMAT = DateTimeFormatter.ofPattern("EEE MMM dd yyyy HH:mm:ss 'GMT'xx", Locale.ENGLISH)
-        private const val PAGE_KEY = "WwjYZS9WcWwif89zgvfFdQlPfwS_vfOE"
-        private val PAGE_KEY_REGEX = Regex("""\b(\w+)="([^"]{16,})"[\s\S]{0,3000}?importKey\("raw",\w+\.encode\(\1\)""")
+        private const val PAGE_IMAGES_SCRIPT = "document.querySelector('.pg-aviso') ? 'error' : Array.from(document.querySelectorAll('img.page'), (img) => img.src)"
+        private const val READER_FAILED = "O leitor do site não carregou as páginas. Tente de novo."
     }
 }
-
-@Serializable
-class PagesDto(
-    @SerialName("paginas") val pages: List<String>,
-)
