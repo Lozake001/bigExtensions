@@ -673,13 +673,13 @@
         "name": "MangaStop",
         "packageName": "eu.kanade.tachiyomi.extension.pt.mangastop",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-16/tachiyomi-pt.mangastop-v1.6.4.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-19/tachiyomi-pt.mangastop-v1.6.5.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/mangastop/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-16/tachiyomi-pt.mangastop-v1.6.4.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-19/tachiyomi-pt.mangastop-v1.6.5.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "4",
-        "versionName": "1.6.4",
+        "versionCode": "5",
+        "versionName": "1.6.5",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
