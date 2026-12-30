@@ -121,7 +121,10 @@ class ChapterDto(
 @Serializable
 class ChapterPagesDto(
     private val pages: List<PageDto> = emptyList(),
+    private val locked: Boolean = false,
 ) {
+    val isLocked get() = locked && pages.isEmpty()
+
     fun toPageList() = pages.sortedBy(PageDto::number)
         .mapIndexed { index, page -> Page(index, imageUrl = page.imageUrl) }
 }
@@ -130,4 +133,15 @@ class ChapterPagesDto(
 class PageDto(
     val number: Int = 0,
     @SerialName("image_url") val imageUrl: String,
+)
+
+@Serializable
+class RefreshRequestDto(
+    @SerialName("refresh_token") val refreshToken: String,
+)
+
+@Serializable
+class SessionDto(
+    val token: String,
+    @SerialName("refresh_token") val refreshToken: String? = null,
 )

@@ -8,25 +8,34 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import keiyoushi.annotation.Source
 import keiyoushi.network.get
+import keiyoushi.network.post
 import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.stringOrNull
 import keiyoushi.utils.toJsonElement
+import keiyoushi.utils.toJsonRequestBody
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import okhttp3.CacheControl
+import okhttp3.Cookie
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
+import java.io.IOException
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class WiComix : KeiSource() {
 
     private val apiUrl get() = "$baseUrl/api/v1"
+
+    private val sessionMutex = Mutex()
 
     override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = apply {
         addInterceptor(SignatureInterceptor({ baseUrl }, ::sessionToken))
@@ -35,8 +44,10 @@ abstract class WiComix : KeiSource() {
 
     override fun Headers.Builder.configureHeaders(): Headers.Builder = add("Sec-Fetch-Site", "same-origin")
 
-    private fun sessionToken(): String? = network.client.cookieJar.loadForRequest(baseUrl.toHttpUrl())
-        .firstOrNull { it.name == SESSION_COOKIE }
+    private fun sessionToken(): String? = siteCookie(SESSION_COOKIE)
+
+    private fun siteCookie(name: String): String? = network.client.cookieJar.loadForRequest(baseUrl.toHttpUrl())
+        .firstOrNull { it.name == name }
         ?.value
         ?.takeIf(String::isNotEmpty)
 
@@ -116,10 +127,39 @@ abstract class WiComix : KeiSource() {
         SMangaUpdate(manga = details.await(), chapters = chapterList.await())
     }
 
-    override suspend fun getPageList(chapter: SChapter): List<Page> = client.get(
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val token = sessionToken()
+        var result = fetchPages(chapter)
+        if (result.isLocked && refreshSession(token)) result = fetchPages(chapter)
+        if (result.isLocked) throw IOException(if (sessionToken() == null) LOGIN_MESSAGE else NOT_SUBSCRIBED_MESSAGE)
+
+        return result.toPageList()
+    }
+
+    private suspend fun fetchPages(chapter: SChapter): ChapterPagesDto = client.get(
         "$apiUrl/chapters/${chapter.url}?skip_view=true",
         cacheControl = CacheControl.FORCE_NETWORK,
-    ).parseAs<ChapterPagesDto>().toPageList()
+    ).parseAs()
+
+    private suspend fun refreshSession(usedToken: String?): Boolean = sessionMutex.withLock {
+        if (sessionToken() != usedToken) return true
+        val refreshToken = siteCookie(REFRESH_COOKIE) ?: return false
+        val session = client.post("$apiUrl/auth/refresh", RefreshRequestDto(refreshToken).toJsonRequestBody()).parseAs<SessionDto>()
+        val cookies = listOfNotNull(
+            sessionCookie(SESSION_COOKIE, session.token),
+            session.refreshToken?.let { sessionCookie(REFRESH_COOKIE, it) },
+        )
+        network.client.cookieJar.saveFromResponse(baseUrl.toHttpUrl(), cookies)
+
+        return true
+    }
+
+    private fun sessionCookie(name: String, value: String): Cookie = Cookie.Builder()
+        .name(name)
+        .value(value)
+        .hostOnlyDomain(baseUrl.toHttpUrl().host)
+        .expiresAt(System.currentTimeMillis() + SESSION_LIFETIME.inWholeMilliseconds)
+        .build()
 
     override val supportsFilterFetching: Boolean get() = true
 
@@ -156,6 +196,10 @@ abstract class WiComix : KeiSource() {
     companion object {
         private const val PAGE_SIZE = 24
         private const val SESSION_COOKIE = "token"
+        private const val REFRESH_COOKIE = "refresh_token"
+        private const val LOGIN_MESSAGE = "O WiComix só libera a leitura para assinantes VIP. Entre com a sua conta pela WebView e tente de novo."
+        private const val NOT_SUBSCRIBED_MESSAGE = "O WiComix só libera a leitura para assinantes, e a sua conta está sem VIP ativo."
+        private val SESSION_LIFETIME = 30.days
         private const val CHAPTER_PAGE_SIZE = 10000
         private val MANGA_PATH_SEGMENTS = listOf("manga", "read", "ler")
     }

@@ -68,7 +68,9 @@ class SignatureInterceptor(
         .header("Accept", "application/json")
         .header("X-Site-ID", SITE_ID)
         .header("X-Site-Novo", "1")
-        .apply { sessionToken()?.let { header("Authorization", "Bearer $it") } }
+        .apply {
+            if (!url.encodedPath.startsWith(AUTH_PATH)) sessionToken()?.let { header("Authorization", "Bearer $it") }
+        }
         .header("X-Web-Slot", signer.slot)
         .header("X-Web-Token", signer.token)
         .header("X-Web-Signature", signer.sign(method, url.encodedPath))
@@ -105,6 +107,7 @@ class SignatureInterceptor(
 
     companion object {
         private const val API_PATH = "/api/v1/"
+        private const val AUTH_PATH = "/api/v1/auth/"
         private const val SIGNER_PATH = "/_nix/signer.js"
         private const val SITE_ID = "00000000-0000-0000-0000-000000000003"
         private const val SUBSCRIBERS_ONLY_MESSAGE =
