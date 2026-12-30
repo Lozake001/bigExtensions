@@ -862,13 +862,13 @@
         "name": "WiComix",
         "packageName": "eu.kanade.tachiyomi.extension.pt.remangas",
         "resources": {
-          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.remangas-v1.6.57.apk",
+          "apkUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-20/tachiyomi-pt.remangas-v1.6.58.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/Lozake001/bigExtensions@main/src/pt/remangas/res/mipmap-xhdpi/ic_launcher.png",
-          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-6/tachiyomi-pt.remangas-v1.6.57.jar"
+          "jarUrl": "https://github.com/Lozake001/bigExtensions/releases/download/build-20/tachiyomi-pt.remangas-v1.6.58.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "57",
-        "versionName": "1.6.57",
+        "versionCode": "58",
+        "versionName": "1.6.58",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
